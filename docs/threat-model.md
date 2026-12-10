@@ -30,22 +30,22 @@ The corpus is synthetic. No real personal data enters the repository, the CI or 
 
 ## Data flow
 
-Pull request opened, workflow starts, runner checks out the merge base and the head, base index is built from the base corpus, head ingest code applies the corpus diff to a copy of it, head corpus is also rebuilt from scratch, invariant checks compare the updated index with the rebuild, labeled questions run against the base and updated indexes, report is written to the job summary and an artifact (and a PR comment for same-repository branches), job passes or fails.
+Pull request opened, workflow starts, runner checks out the merge base into a second worktree, the base's own code indexes the base corpus and saves it with its question results and chunking as a snapshot, the head's code loads that snapshot, applies the corpus diff incrementally and also rebuilds the head corpus from scratch, invariant checks compare the two, the chunker drift check compares how the base and head code chunk the base text, labeled questions run against the updated index and are compared with the base's results, the report goes to the job summary and an artifact (and a PR comment for same-repository branches), job passes or fails.
 
 ## Threats
 
 | ID | Threat | Boundary | Mitigation | Residual |
 |---|---|---|---|---|
 | T1 | A retrieval regression on content no labeled question covers | TB1 | Label coverage per document reported; questions added from every real failure | Unlabeled content can still break unseen. |
-| T2 | Labels edited in the same PR to match a regression | TB1 | `eval/` under CODEOWNERS; the report lists every label added, closed or changed next to the results | A reviewer who approves without reading the list. |
-| T3 | Thresholds loosened in the same PR | TB1 | Thresholds live in `eval/`, under CODEOWNERS; the report prints any threshold change at the top | Same as T2. |
+| T2 | Labels edited in the same PR to match a regression | TB1 | `eval/` under CODEOWNERS; the PR report lists every question added, removed or changed, above the findings | A reviewer who approves without reading the list. |
+| T3 | Thresholds loosened in the same PR | TB1 | Gates live in `src/retrieval_ci/checks.py` and `lint.py`, both under CODEOWNERS with `eval/` and `.github/` | CODEOWNERS only binds once branch protection requires code-owner review. |
 | T4 | Baseline edited or allowed to drift | TB1 | No stored baseline; the base is computed from the merge base in the same job | None expected. |
 | T5 | Non-deterministic results cause false alarms, and people learn to ignore the CI | TB1 | Pinned model revision, CPU embedding, ties broken on `chunk_id`; false-alarm rate on clean changes is a gating metric | Library updates that change numerics, caught by a pinned lock file. |
 | T6 | A check passes vacuously: an empty index has no stale chunks | TB1 | Each check asserts its preconditions (index row count, every labeled question executed, every current document indexed) and fails if they do not hold | None expected. |
 | T7 | Aggregate score hides a failing segment | TB1 | Gates per segment and per retrieval method; per-question flips listed | Very small segments, where one question moves the rate a lot. Gates are set in whole questions. |
 | T8 | Fork PR runs code with a write token or secrets | TB2 | `pull_request` trigger only, never `pull_request_target`; the workflow holds no secrets; read-only token for forks | None expected. |
-| T9 | Embedding model weights change or disappear upstream | TB3 | Model pinned by revision, cached between runs, hash checked after download | Registry outage blocks CI until the cache is warm. |
-| T10 | Compromised Python dependency runs on the runner | TB3 | Lock file with hashes; few dependencies; no secrets on the runner to steal | A compromised pinned version. |
+| T9 | Embedding model weights change or disappear upstream | TB3 | Both models pinned to a Hugging Face commit in `models.lock.json` and cached between runs, keyed on that file | Registry outage blocks CI until the cache is warm. |
+| T10 | Compromised Python dependency or action runs on the runner | TB3 | Few dependencies, the two that decide results pinned exactly; actions kept current by Dependabot; no secrets on the runner to steal | A hashed lock file is not in place yet, so other dependencies resolve at install time. |
 | T11 | Corpus text steers the model during answer recording | TB4 | Recording runs locally on a corpus written and reviewed for this project; document text is placed in the prompt as delimited data | Low, since the corpus is controlled. |
 | T12 | Recorded results shown as live | TB5 | Every demo panel shows where its numbers come from; recorded files carry model, date and commit SHA, and the demo build fails if any is missing | None expected. |
 | T13 | API key leaks | TB1 | Key in a local `.env` only, ignored by git; never used in CI; GitHub secret scanning on | A key pasted into a file by hand. |

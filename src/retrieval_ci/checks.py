@@ -12,7 +12,7 @@ from typing import Literal
 
 from retrieval_ci.chunking import Chunk
 from retrieval_ci.corpus import Document
-from retrieval_ci.evaluate import METHODS, QuestionResult
+from retrieval_ci.evaluate import METHODS, Outcome, QuestionResult
 from retrieval_ci.labels import SEGMENTS, Question
 from retrieval_ci.records import ChunkRecord
 
@@ -144,7 +144,7 @@ def check_against_rebuild(
     return findings
 
 
-def check_flips(base: list[QuestionResult], head: list[QuestionResult]) -> list[Finding]:
+def check_flips(base: "list[Outcome] | list[QuestionResult]", head: list[QuestionResult]) -> list[Finding]:
     """Questions that hit at k=5 on the base index and miss on the updated one.
 
     Only questions answerable in both versions are compared: a question whose
@@ -155,7 +155,7 @@ def check_flips(base: list[QuestionResult], head: list[QuestionResult]) -> list[
     mrr: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
     for r in head:
         b = base_by_key.get((r.question_id, r.method))
-        if b is None or not b.expected or not r.expected:
+        if b is None or not b.answerable or not r.answerable:
             continue
         mrr[(r.method, r.segment)].append(
             (1 / b.hit_rank if b.hit_rank else 0.0, 1 / r.hit_rank if r.hit_rank else 0.0)
@@ -188,16 +188,22 @@ def check_flips(base: list[QuestionResult], head: list[QuestionResult]) -> list[
 Chunker = Callable[[Document], list[Chunk]]
 
 
-def chunking_changes(base: Mapping[str, Document], base_chunker: Chunker, head_chunker: Chunker) -> list[str]:
-    """Articles of the base corpus that the head's code chunks differently from the base's code."""
+def chunking_changes(
+    base: Mapping[str, Document], base_chunks: Mapping[str, tuple[str, ...]], head_chunker: Chunker
+) -> list[str]:
+    """Articles of the base corpus that the head's code chunks differently.
+
+    `base_chunks` is how the base's code chunked each article, recorded in the
+    base snapshot by that code.
+    """
     return sorted(
         doc_id for doc_id, doc in base.items()
-        if [c.text for c in base_chunker(doc)] != [c.text for c in head_chunker(doc)]
+        if tuple(c.text for c in head_chunker(doc)) != base_chunks.get(doc_id)
     )
 
 
 def check_chunker_drift(
-    base: Mapping[str, Document], base_chunker: Chunker, head_chunker: Chunker
+    base: Mapping[str, Document], base_chunks: Mapping[str, tuple[str, ...]], head_chunker: Chunker
 ) -> list[Finding]:
     """The same text must chunk the same way before and after the change.
 
@@ -206,7 +212,7 @@ def check_chunker_drift(
     questions rarely notice: the prose around a mangled table still ranks.
     A chunker change needs a deliberate full reindex, so the CI stops it here.
     """
-    changed = chunking_changes(base, base_chunker, head_chunker)
+    changed = chunking_changes(base, base_chunks, head_chunker)
     if not changed:
         return []
     return [

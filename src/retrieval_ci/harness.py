@@ -25,8 +25,7 @@ from retrieval_ci.labels import Question, parse_version
 from retrieval_ci.records import ChunkRecord
 from retrieval_ci.retrieval import Retriever
 from retrieval_ci.checks import chunking_changes
-from retrieval_ci.chunking import chunk_document
-from retrieval_ci.run import RunReport, check_update, head_chunker
+from retrieval_ci.run import RunReport, build_base, check_update, head_chunker
 
 # Version steps tuned on (dev) and reported on (held-out), as in docs/evaluation.md.
 HELD_OUT_FROM = 4
@@ -144,10 +143,11 @@ def run_matrix(
     runs: list[Run] = []
     for update in updates:
         qs = _questions_for(update, questions)
+        base = build_base(update.base, update.base_version, qs, embedder)
 
         def check(faults: frozenset[Fault]) -> RunReport:
             return check_update(
-                lambda name: MemoryIndex(), update.base, update.base_version,
+                lambda name: MemoryIndex(), base, update.base,
                 update.head, update.head_version, qs, embedder, faults, fault_embedder,
             )
 
@@ -157,7 +157,7 @@ def run_matrix(
             faults = frozenset({fault})
             report = check(faults)
             applicable = _fingerprint(report) != _fingerprint(clean) or bool(
-                chunking_changes(update.base, chunk_document, head_chunker(faults))
+                chunking_changes(update.base, base.chunks, head_chunker(faults))
             )
             runs.append(_run(update, fault, applicable, report))
         progress(f"{update.id}: done")
@@ -180,9 +180,10 @@ def _run(update: Update, fault: Fault | None, applicable: bool, report: RunRepor
 
 def is_deterministic(update: Update, questions: list[Question], embedder: Embedder) -> bool:
     def once() -> tuple:
+        qs = _questions_for(update, questions)
         report = check_update(
-            lambda name: MemoryIndex(), update.base, update.base_version,
-            update.head, update.head_version, _questions_for(update, questions), embedder,
+            lambda name: MemoryIndex(), build_base(update.base, update.base_version, qs, embedder),
+            update.base, update.head, update.head_version, qs, embedder,
         )
         return _fingerprint(report), tuple(report.findings)
 

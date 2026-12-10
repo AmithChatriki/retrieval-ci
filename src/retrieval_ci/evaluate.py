@@ -14,6 +14,18 @@ METHODS = ("bm25", "dense")
 
 
 @dataclass(frozen=True)
+class Outcome:
+    """What a question scored, without the hits: enough to compare against later.
+    This is what the base snapshot stores."""
+
+    question_id: str
+    segment: str
+    method: str
+    answerable: bool
+    hit_rank: int | None
+
+
+@dataclass(frozen=True)
 class QuestionResult:
     question_id: str
     segment: str
@@ -25,6 +37,14 @@ class QuestionResult:
     # holds the old answer. For context questions the chunk must also carry its
     # section heading, since their answers mean nothing without it.
     hit_rank: int | None
+
+    @property
+    def answerable(self) -> bool:
+        return bool(self.expected)
+
+    @property
+    def outcome(self) -> Outcome:
+        return Outcome(self.question_id, self.segment, self.method, self.answerable, self.hit_rank)
 
 
 def run_questions(
@@ -85,13 +105,13 @@ class SegmentScore:
     mrr: float
 
 
-def score(results: list[QuestionResult]) -> list[SegmentScore]:
+def score(results: "list[QuestionResult] | list[Outcome]") -> list[SegmentScore]:
     """Counts, not rates: with a few dozen questions a segment, counts are what the gates use."""
     scores = []
     for method in METHODS:
         for segment in SEGMENTS:
             answerable = [
-                r for r in results if r.method == method and r.segment == segment and r.expected
+                r for r in results if r.method == method and r.segment == segment and r.answerable
             ]
             if not answerable:
                 continue

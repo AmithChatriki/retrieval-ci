@@ -11,7 +11,7 @@ import pytest
 from retrieval_ci.index import MemoryIndex
 from retrieval_ci.ingest import Fault
 from retrieval_ci.labels import load_questions
-from retrieval_ci.run import check_update
+from retrieval_ci.run import build_base, check_update
 
 from conftest import QUESTIONS
 
@@ -26,10 +26,11 @@ def embedders(request):
 
 def _update(versions, embedders, base, head, *faults):
     embedder, fault_embedder = embedders
+    questions = load_questions(QUESTIONS)
     return check_update(
         lambda name: MemoryIndex(),
-        versions[base], base, versions[head], head,
-        load_questions(QUESTIONS), embedder, frozenset(faults), fault_embedder,
+        build_base(versions[base], base, questions, embedder), versions[base],
+        versions[head], head, questions, embedder, frozenset(faults), fault_embedder,
     )
 
 
@@ -74,3 +75,21 @@ def test_table_split_is_invisible_to_the_rebuild_but_caught_as_chunker_drift(ver
 def test_chunker_drift_fires_even_when_the_update_touches_no_table(versions, embedders):
     report = _update(versions, embedders, 3, 4, Fault.TABLE_SPLIT)
     assert "chunker_drift" in _checks(report)
+
+
+def test_a_saved_base_gives_the_same_verdict_as_one_built_in_process(versions, embedders, tmp_path):
+    from retrieval_ci.run import load_base, save_base
+
+    embedder, fault_embedder = embedders
+    questions = load_questions(QUESTIONS)
+    base = build_base(versions[2], 2, questions, embedder)
+    save_base(base, tmp_path / "base.json")
+
+    def verdict(state):
+        report = check_update(
+            lambda name: MemoryIndex(), state, versions[2], versions[3], 3, questions, embedder,
+            frozenset({Fault.NO_RETIRE}), fault_embedder,
+        )
+        return [(f.check, f.message, f.severity) for f in report.findings]
+
+    assert verdict(load_base(tmp_path / "base.json")) == verdict(base)

@@ -1,0 +1,6 @@
+# The labeled questions, scenarios and results decide what "correct" means,
+# and the gates decide what fails. Changes to either need the owner's review.
+/eval/                         @AmithChatriki
+/src/retrieval_ci/checks.py    @AmithChatriki
+/src/retrieval_ci/lint.py      @AmithChatriki
+/.github/                      @AmithChatriki

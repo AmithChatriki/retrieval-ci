@@ -1,0 +1,105 @@
+name: Retrieval CI
+
+on:
+  pull_request:
+    paths: &watched
+      - "corpus/**"
+      - "src/**"
+      - "eval/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "models.lock.json"
+      - ".github/workflows/retrieval-ci.yml"
+  push:
+    branches: [main]
+    paths: *watched
+
+# Read-only by default. The comment step needs to write to pull requests; on a
+# pull request from a fork GitHub downgrades the token to read-only anyway.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: retrieval-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # corpus version tags and the merge base
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+
+      - name: Cache the pinned models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('models.lock.json') }}
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Label lint
+        run: retrieval-ci lint-labels
+
+      - name: Index the base with the base's own code
+        id: base
+        run: |
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            base=$(git rev-parse HEAD^1)
+          else
+            base="$before"
+          fi
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          git worktree add --quiet .base "$base"
+          if (cd .base && PYTHONPATH=src python -m retrieval_ci snapshot --ref "$base" \
+                --labels ../eval/labels/questions.jsonl --out ../base.json); then
+            echo "snapshot=base.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The base's code cannot produce a snapshot, so the head's code indexes the base for this run."
+          fi
+
+      - name: Check the change
+        run: |
+          args=(--base "${{ steps.base.outputs.sha }}" --head HEAD --report report.md)
+          if [ -n "${{ steps.base.outputs.snapshot }}" ]; then
+            args+=(--base-snapshot "${{ steps.base.outputs.snapshot }}")
+          fi
+          retrieval-ci ci "${args[@]}"
+
+      - name: Report
+        if: always() && hashFiles('report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "$SAME_REPO" = "true" ]; then
+            pr="${{ github.event.pull_request.number }}"
+            gh pr comment "$pr" --body-file report.md --edit-last 2>/dev/null \
+              || gh pr comment "$pr" --body-file report.md
+          fi
+
+      - name: Keep the report and base
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-ci-report
+          path: |
+            report.md
+            base.json
+          if-no-files-found: ignore
