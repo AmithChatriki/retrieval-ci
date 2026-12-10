@@ -3,8 +3,8 @@ doc_id: schedule-of-charges
 title: Schedule of charges
 category: charges
 audience: all
-doc_version: 2
-updated: 2026-03-09
+doc_version: 3
+updated: 2026-05-11
 ---
 
 # Schedule of charges
@@ -20,7 +20,7 @@ All Kesar Pay charges in one place. Charges include GST unless marked otherwise.
 | Transfer to bank, first ₹10,000 in a calendar month | Free |
 | Transfer to bank, above ₹10,000 in a calendar month | 1.2% of the amount, minimum ₹5 |
 | Sending money to another Kesar Pay wallet | Free |
-| Kesar Lite top-up | Free |
+| Kesar Pocket top-up | Free |
 | Dormancy and reactivation | Free |
 
 ## Kesar Card

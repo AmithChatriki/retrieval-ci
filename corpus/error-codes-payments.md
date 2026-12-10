@@ -3,8 +3,8 @@ doc_id: error-codes-payments
 title: Payment error codes
 category: support
 audience: customer
-doc_version: 1
-updated: 2025-12-09
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Payment error codes
@@ -20,12 +20,12 @@ When a payment, transfer or top-up fails, the app shows a code starting with E. 
 | E-1007 | Your bank did not respond in time | Do not retry at once. If money left your account, it is reversed automatically |
 | E-1012 | The recipient's account or number is not valid | Check the details with the recipient |
 
-## Kesar Lite errors
+## Kesar Pocket errors
 
 | Code | Meaning | What to do |
 |---|---|---|
-| E-1020 | The top-up would take your Kesar Lite balance over its limit | Top up a smaller amount. See [Kesar Lite limits](lite-limits.md) |
-| E-1021 | Kesar Lite is not set up on this phone | Set up Kesar Lite again from the home screen |
+| E-1020 | The top-up would take your Kesar Pocket balance over its limit | Top up a smaller amount. See [Kesar Pocket limits](lite-limits.md) |
+| E-1021 | Kesar Pocket is not set up on this phone | Set up Kesar Pocket again from the home screen |
 
 ## Card errors
 

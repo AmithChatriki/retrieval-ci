@@ -3,8 +3,8 @@ doc_id: wallet-limits
 title: Wallet limits
 category: wallet
 audience: customer
-doc_version: 1
-updated: 2025-12-03
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Wallet limits
@@ -28,4 +28,4 @@ Refunds and cashback are always credited, even when they take your balance above
 
 Money sent to you by another Kesar Pay user is declined with error E-1002 if it would take your balance above the maximum. Ask the sender to send a smaller amount, or spend some of your balance first.
 
-Kesar Lite has its own limits. See [Kesar Lite limits](lite-limits.md).
+Kesar Pocket has its own limits. See [Kesar Pocket limits](lite-limits.md).

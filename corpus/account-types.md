@@ -3,8 +3,8 @@ doc_id: account-types
 title: Kesar Pay account types
 category: account
 audience: customer
-doc_version: 1
-updated: 2025-10-14
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Kesar Pay account types
@@ -25,9 +25,9 @@ A Full KYC account removes most restrictions. Your wallet can hold up to ₹2,00
 
 Full KYC also lets you order a physical Kesar Card and switch on international card usage.
 
-## Kesar Lite
+## Kesar Pocket
 
-Kesar Lite is a small balance kept on your phone for quick payments without a PIN. It is available on both account types and is set up separately from your main wallet. See [Kesar Lite](lite-overview.md).
+Kesar Pocket is a small balance kept on your phone for quick payments without a PIN. It is available on both account types and is set up separately from your main wallet. See [Kesar Pocket](lite-overview.md).
 
 ## Business accounts
 

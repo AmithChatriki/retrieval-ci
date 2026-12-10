@@ -3,8 +3,8 @@ doc_id: change-mobile-number
 title: Changing your registered mobile number
 category: account
 audience: customer
-doc_version: 1
-updated: 2025-11-18
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Changing your registered mobile number
@@ -17,7 +17,7 @@ Your mobile number is your login, so changing it needs an extra check.
 2. Enter the new number and confirm the OTPs sent to both numbers.
 3. Enter your wallet PIN.
 
-The change takes effect at once. Your Kesar Lite balance is moved back to your main wallet, and you need to set up Lite again on the new number.
+The change takes effect at once. Your Kesar Pocket balance is moved back to your main wallet, and you need to set up Pocket again on the new number.
 
 ## If you have lost your old number
 

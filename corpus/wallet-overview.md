@@ -3,8 +3,8 @@ doc_id: wallet-overview
 title: The Kesar Wallet
 category: wallet
 audience: customer
-doc_version: 1
-updated: 2025-10-14
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # The Kesar Wallet
@@ -17,7 +17,7 @@ The Kesar Wallet is a prepaid balance in your Kesar Pay account. You add money t
 - Pay online at merchants that list Kesar Wallet at checkout
 - Send money to any Kesar Pay user by mobile number
 - Move money to your bank account, if you have Full KYC
-- Top up Kesar Lite for PIN-free payments
+- Top up Kesar Pocket for PIN-free payments
 
 ## Interest and safety
 

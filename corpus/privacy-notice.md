@@ -3,8 +3,8 @@ doc_id: privacy-notice
 title: Privacy notice
 category: policy
 audience: all
-doc_version: 1
-updated: 2025-11-01
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Privacy notice
@@ -18,7 +18,7 @@ This notice explains what personal data Kesar Pay collects, why, and what you ca
 - Identity details from KYC: name, date of birth, ID numbers, photo and video from Full KYC
 - Contact details: mobile number, email and address
 - Transaction records: amounts, dates, merchants and recipients
-- Device details: phone model, app version and an identifier for the phone Kesar Lite is set up on
+- Device details: phone model, app version and an identifier for the phone Kesar Pocket is set up on
 
 ## Why we use it
 

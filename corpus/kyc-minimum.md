@@ -3,8 +3,8 @@ doc_id: kyc-minimum
 title: Minimum KYC
 category: account
 audience: customer
-doc_version: 1
-updated: 2025-09-22
+doc_version: 2
+updated: 2026-05-11
 ---
 
 # Minimum KYC
@@ -21,7 +21,7 @@ We match the name you enter against the ID number. If they do not match, sign-up
 
 ## What you can do
 
-With Minimum KYC you can hold up to ₹10,000 and add up to ₹10,000 a month. You can pay merchants, use Kesar Lite and send up to ₹5,000 a day to other Kesar Pay wallets.
+With Minimum KYC you can hold up to ₹10,000 and add up to ₹10,000 a month. You can pay merchants, use Kesar Pocket and send up to ₹5,000 a day to other Kesar Pay wallets.
 
 You cannot transfer money to a bank account, order a physical card or use your card abroad.
 
