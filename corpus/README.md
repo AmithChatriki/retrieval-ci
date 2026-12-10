@@ -1,6 +1,6 @@
 # Test corpus: Kesar Pay help centre
 
-This folder is the document set the retrieval tests run against: 42 help-centre articles for Kesar Pay, a payments company that does not exist. The company, its products, fees, people and addresses are invented. Email addresses use the reserved `kesarpay.example` domain, and no real phone numbers appear.
+This folder is the document set the retrieval tests run against: the help-centre articles of Kesar Pay, a payments company that does not exist. The company, its products, fees, people and addresses are invented. Email addresses use the reserved `kesarpay.example` domain, and no real phone numbers appear.
 
 It is written to behave like a real help centre, because that is where index updates go wrong:
 
@@ -15,7 +15,7 @@ The corpus changes in five steps, each tagged in git. Every step is a change a r
 
 | Tag | Change |
 |---|---|
-| `v1` | The 42 articles in this folder |
+| `v1` | 42 articles |
 | `v2` | Kesar Credit Line launched: 6 new articles |
 | `v3` | Lite limits raised; bank transfer and card charges changed in 4 articles |
 | `v4` | Three offers withdrawn: 3 articles deleted |
