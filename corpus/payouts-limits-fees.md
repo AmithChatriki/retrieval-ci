@@ -3,19 +3,18 @@ doc_id: payouts-limits-fees
 title: Payout limits and fees
 category: merchant
 audience: merchant
-doc_version: 1
-updated: 2025-12-01
+doc_version: 2
+updated: 2026-06-08
 ---
 
 # Payout limits and fees
 
 ## Fees
 
-| Payout | Fee per payout |
-|---|---|
-| To a bank account, up to ₹1,000 | ₹3 |
-| To a bank account, above ₹1,000 | ₹5 |
-| To a Kesar Wallet | ₹2 |
+| Destination | Fee per payout up to ₹1,000 | Fee per payout above ₹1,000 |
+|---|---|---|
+| Bank account | ₹3 | ₹5 |
+| Kesar Wallet | ₹2 | ₹2 |
 
 Fees are taken from your payout balance when the payout is created. If a payout fails, the fee is returned with it.
 

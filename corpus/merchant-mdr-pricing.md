@@ -3,8 +3,8 @@ doc_id: merchant-mdr-pricing
 title: Merchant pricing
 category: merchant
 audience: merchant
-doc_version: 1
-updated: 2025-11-03
+doc_version: 2
+updated: 2026-06-08
 ---
 
 # Merchant pricing
@@ -13,13 +13,13 @@ You pay a fee on each payment you receive, called the merchant discount rate. It
 
 ## Rates by payment method
 
-| Payment method | Rate per payment |
-|---|---|
-| UPI | 0% |
-| Kesar Wallet | 1.5% |
-| Debit card | 0.9% |
-| Credit card | 1.8% |
-| International card | 3% |
+| Payment method | Rate per payment | Fee on a ₹1,000 payment |
+|---|---|---|
+| UPI | 0% | ₹0 |
+| Kesar Wallet | 1.5% | ₹15 |
+| Debit card | 0.9% | ₹9 |
+| Credit card | 1.8% | ₹18 |
+| International card | 3% | ₹30 |
 
 GST at 18% is charged on the fee, not on the payment.
 

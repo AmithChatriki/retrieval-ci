@@ -3,8 +3,8 @@ doc_id: card-fees
 title: Kesar Card fees
 category: card
 audience: customer
-doc_version: 2
-updated: 2026-03-09
+doc_version: 3
+updated: 2026-06-08
 ---
 
 # Kesar Card fees
@@ -13,13 +13,13 @@ The virtual Kesar Card is free. The charges below apply to the physical card and
 
 ## Card charges
 
-| Charge | Amount |
-|---|---|
-| Physical card issuance | ₹199 |
-| Annual fee | ₹99, from the second year |
-| Replacement card | ₹199 |
-| Foreign currency markup | 2.5% of the transaction amount |
-| Domestic ATM withdrawal | First 3 in a month free, then ₹20 each |
+| Charge | Amount | When it is charged |
+|---|---|---|
+| Physical card issuance | ₹199 | When you order the card |
+| Annual fee | ₹99 | On each card anniversary, from the second year |
+| Replacement card | ₹199 | When you order a replacement |
+| Foreign currency markup | 2.5% of the transaction amount | On each payment in a currency other than rupees |
+| Domestic ATM withdrawal | ₹20 | On each withdrawal after the first 3 in a month |
 
 All charges include GST and are deducted from your wallet. The annual fee is waived if you spent ₹25,000 or more on the card in the previous card year.
 

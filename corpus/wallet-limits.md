@@ -3,8 +3,8 @@ doc_id: wallet-limits
 title: Wallet limits
 category: wallet
 audience: customer
-doc_version: 2
-updated: 2026-05-11
+doc_version: 3
+updated: 2026-06-08
 ---
 
 # Wallet limits
@@ -13,12 +13,10 @@ Your limits depend on whether your account has Minimum KYC or Full KYC.
 
 ## Limits by account type
 
-| Limit | Minimum KYC | Full KYC |
-|---|---|---|
-| Maximum wallet balance | ₹10,000 | ₹2,00,000 |
-| Money added in a calendar month | ₹10,000 | ₹2,00,000 |
-| Sent to other wallets in a day | ₹5,000 | ₹50,000 |
-| Transferred to a bank in a day | Not available | ₹1,00,000 |
+| Account type | Maximum balance | Added per month | Sent to wallets per day | Sent to a bank per day |
+|---|---|---|---|---|
+| Minimum KYC | ₹10,000 | ₹10,000 | ₹5,000 | Not available |
+| Full KYC | ₹2,00,000 | ₹2,00,000 | ₹50,000 | ₹1,00,000 |
 
 Daily limits reset at midnight. Monthly limits reset on the 1st.
 
