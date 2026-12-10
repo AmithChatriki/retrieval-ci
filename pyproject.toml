@@ -1,0 +1,28 @@
+[project]
+name = "retrieval-ci"
+version = "0.1.0"
+description = "Regression tests for a RAG index, run on every corpus or ingest change."
+requires-python = ">=3.12"
+dependencies = [
+    "lancedb==0.42.1",
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+    "sentence-transformers==6.3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+retrieval-ci = "retrieval_ci.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: needs the pinned embedding model (downloads it on first run)"]

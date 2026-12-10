@@ -37,7 +37,7 @@ Stored as JSONL in `eval/labels/questions.jsonl`:
  "changed_value": {"v2": "INR 2,000", "v3": "INR 5,000"}}
 ```
 
-`expect` names the chunk that answers the question for each range of versions. A version with no valid entry means the corpus no longer answers the question, as for a withdrawn policy. `changed_value` is optional: the old and new values of a fact that changes, used to check the recorded answers in the demo.
+`expect` names every chunk that answers the question, each valid for a range of versions. More than one entry can be valid at once, because the corpus repeats some facts on purpose: a card fee is on the card fees page and in the schedule of charges, and either is a correct retrieval. A version with no valid entry means the corpus no longer answers the question, as for a withdrawn policy. `changed_value` is optional: the old and new values of a fact that changes, used to check the recorded answers in the demo.
 
 ### Segments
 

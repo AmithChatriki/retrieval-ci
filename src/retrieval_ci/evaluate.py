@@ -1,0 +1,98 @@
+"""Run the labeled questions against an index and score the results."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from retrieval_ci.corpus import Document
+from retrieval_ci.embedding import Embedder
+from retrieval_ci.labels import SEGMENTS, Expectation, Question
+from retrieval_ci.records import ChunkRecord
+from retrieval_ci.retrieval import Hit, Retriever
+
+TOP_K = 5
+METHODS = ("bm25", "dense")
+
+
+@dataclass(frozen=True)
+class QuestionResult:
+    question_id: str
+    segment: str
+    method: str
+    expected: tuple[Expectation, ...]
+    hits: tuple[Hit, ...]
+    # Rank of the first chunk from an expected section at the document's
+    # current version. An older version of the right section is a miss: it
+    # holds the old answer.
+    hit_rank: int | None
+
+
+def run_questions(
+    records: list[ChunkRecord],
+    questions: list[Question],
+    corpus: Mapping[str, Document],
+    version: int,
+    embedder: Embedder,
+) -> list[QuestionResult]:
+    retriever = Retriever(records)
+    query_vectors = embedder.embed([q.text for q in questions])
+    results = []
+    for question, vector in zip(questions, query_vectors):
+        expected = question.expected_at(version)
+        for method in METHODS:
+            hits = retriever.bm25(question.text, TOP_K) if method == "bm25" else retriever.dense(vector, TOP_K)
+            results.append(
+                QuestionResult(
+                    question_id=question.id,
+                    segment=question.segment,
+                    method=method,
+                    expected=expected,
+                    hits=tuple(hits),
+                    hit_rank=_hit_rank(hits, expected, corpus),
+                )
+            )
+    return results
+
+
+def _hit_rank(
+    hits: list[Hit], expected: tuple[Expectation, ...], corpus: Mapping[str, Document]
+) -> int | None:
+    wanted = {(e.doc_id, e.section) for e in expected}
+    for hit in hits:
+        doc = corpus.get(hit.doc_id)
+        if doc and (hit.doc_id, hit.section) in wanted and hit.doc_version == doc.doc_version:
+            return hit.rank
+    return None
+
+
+@dataclass(frozen=True)
+class SegmentScore:
+    method: str
+    segment: str
+    questions: int
+    hit_at_1: int
+    hit_at_5: int
+    mrr: float
+
+
+def score(results: list[QuestionResult]) -> list[SegmentScore]:
+    """Counts, not rates: with a few dozen questions a segment, counts are what the gates use."""
+    scores = []
+    for method in METHODS:
+        for segment in SEGMENTS:
+            answerable = [
+                r for r in results if r.method == method and r.segment == segment and r.expected
+            ]
+            if not answerable:
+                continue
+            ranks = [r.hit_rank for r in answerable]
+            scores.append(
+                SegmentScore(
+                    method=method,
+                    segment=segment,
+                    questions=len(answerable),
+                    hit_at_1=sum(1 for rank in ranks if rank == 1),
+                    hit_at_5=sum(1 for rank in ranks if rank is not None),
+                    mrr=sum(1 / rank for rank in ranks if rank) / len(ranks),
+                )
+            )
+    return scores
