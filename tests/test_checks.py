@@ -14,7 +14,7 @@ def _result(*hits):
 
 
 def _hit(rank, doc_id, version):
-    return Hit(rank, f"{doc_id}@{version}#01", doc_id, version, "s", True, 1.0)
+    return Hit(rank, f"{doc_id}@{version}#01", doc_id, version, "s", True, 1.0, True)
 
 
 def test_retired_version_in_top_5_is_stale():
@@ -38,3 +38,16 @@ def test_empty_index_fails_preconditions():
     assert "the index is empty" in messages
     assert "lite-limits is in the corpus but has no current chunks" in messages
     assert "q-001 did not run with bm25" in messages
+
+
+def test_a_bare_table_row_is_not_a_hit_for_a_context_question():
+    from retrieval_ci.evaluate import _hit_rank
+    from retrieval_ci.labels import Expectation
+
+    corpus = load_corpus(CORPUS)
+    expected = (Expectation("lite-limits", "Payment limits", 1, None),)
+    row = Hit(1, "lite-limits@1#01", "lite-limits", 1, "Payment limits", True, 1.0, False)
+    whole = Hit(2, "lite-limits@1#02", "lite-limits", 1, "Payment limits", True, 0.9, True)
+
+    assert _hit_rank([row, whole], expected, corpus, needs_heading=True) == 2
+    assert _hit_rank([row, whole], expected, corpus, needs_heading=False) == 1

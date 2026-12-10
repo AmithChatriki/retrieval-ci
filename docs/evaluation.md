@@ -82,7 +82,7 @@ Every fault is run on every one of the 25 updates: 125 runs. A run is **applicab
 | Catch rate | Applicable faulty runs that the CI fails, per fault. Reported as counts ("14 of 15"), since the counts are too small for rates to mean much. |
 | Attribution | Of the caught runs, the share where at least one failing check is one the table above expects for that fault. A catch through an unrelated check still fails the update, but points the reviewer at the wrong cause. |
 | False-alarm rate | Clean runs that the CI fails or warns on. |
-| hit@1, hit@5, MRR | Per segment and per retrieval method, on the base and updated indexes. These are readings the CI gates on, not targets for retrieval quality. |
+| hit@1, hit@5, MRR | Per segment and per retrieval method, on the base and updated indexes. A hit is a chunk from an expected section at the document's current version. For context questions the chunk must also carry its section heading in its text: a bare table row from the right section cannot answer the question, because the reader cannot tell what the row is about. These are readings the CI gates on, not targets for retrieval quality. |
 | Flips | Questions that hit at k=5 on the base index and miss on the updated index, or the reverse, listed by ID. |
 | Determinism | The same commit run twice gives identical rankings and verdicts. |
 | Query latency | p50 and p95 per retrieval method, measured locally. |

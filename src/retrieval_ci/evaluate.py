@@ -22,7 +22,8 @@ class QuestionResult:
     hits: tuple[Hit, ...]
     # Rank of the first chunk from an expected section at the document's
     # current version. An older version of the right section is a miss: it
-    # holds the old answer.
+    # holds the old answer. For context questions the chunk must also carry its
+    # section heading, since their answers mean nothing without it.
     hit_rank: int | None
 
 
@@ -49,19 +50,27 @@ def run_questions(
                     method=method,
                     expected=expected,
                     hits=tuple(hits),
-                    hit_rank=_hit_rank(hits, expected, corpus),
+                    hit_rank=_hit_rank(hits, expected, corpus, question.segment == "context"),
                 )
             )
     return results
 
 
 def _hit_rank(
-    hits: list[Hit], expected: tuple[Expectation, ...], corpus: Mapping[str, Document]
+    hits: list[Hit],
+    expected: tuple[Expectation, ...],
+    corpus: Mapping[str, Document],
+    needs_heading: bool,
 ) -> int | None:
     wanted = {(e.doc_id, e.section) for e in expected}
     for hit in hits:
         doc = corpus.get(hit.doc_id)
-        if doc and (hit.doc_id, hit.section) in wanted and hit.doc_version == doc.doc_version:
+        if (
+            doc
+            and (hit.doc_id, hit.section) in wanted
+            and hit.doc_version == doc.doc_version
+            and (hit.carries_heading or not needs_heading)
+        ):
             return hit.rank
     return None
 

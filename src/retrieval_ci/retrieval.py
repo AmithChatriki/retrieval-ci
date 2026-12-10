@@ -41,6 +41,9 @@ class Hit:
     section: str
     is_current: bool
     score: float
+    # Whether the chunk text names its own section, as every chunk from a
+    # correct chunker does: title on the first line, section heading on the second.
+    carries_heading: bool
 
 
 class Retriever:
@@ -96,6 +99,7 @@ class Retriever:
                 section=r.section,
                 is_current=r.is_current,
                 score=score,
+                carries_heading=r.text.split("\n", 2)[1:2] == [r.section],
             )
             for i, (score, r) in enumerate(ranked[:k])
         ]
