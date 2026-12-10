@@ -3,8 +3,8 @@ doc_id: wallet-to-bank-transfer
 title: Transferring money to your bank
 category: wallet
 audience: customer
-doc_version: 1
-updated: 2026-01-12
+doc_version: 2
+updated: 2026-03-09
 ---
 
 # Transferring money to your bank
@@ -23,12 +23,12 @@ Transfers are sent by IMPS and usually arrive within a few minutes, at any time 
 
 | Amount transferred in a calendar month | Charge |
 |---|---|
-| First ₹25,000 | Free |
-| Above ₹25,000 | 1% of the amount, minimum ₹5 |
+| First ₹10,000 | Free |
+| Above ₹10,000 | 1.2% of the amount, minimum ₹5 |
 
 The charge is shown before you confirm and is deducted from your wallet along with the transfer.
 
-For example, in March you transfer ₹20,000 on the 5th and ₹10,000 on the 20th. The first transfer is free. Of the second, ₹5,000 falls within the free ₹25,000 and ₹5,000 is above it, so the charge is 1% of ₹5,000: ₹50.
+For example, in March you transfer ₹20,000 on the 5th and ₹10,000 on the 20th. Of the first transfer, ₹10,000 is free and ₹10,000 is charged at 1.2%: ₹120. The second is entirely above the free amount, so it is charged ₹120 too. The total for March is ₹240.
 
 ## Limits
 

@@ -3,8 +3,8 @@ doc_id: schedule-of-charges
 title: Schedule of charges
 category: charges
 audience: all
-doc_version: 1
-updated: 2026-01-12
+doc_version: 2
+updated: 2026-03-09
 ---
 
 # Schedule of charges
@@ -17,8 +17,8 @@ All Kesar Pay charges in one place. Charges include GST unless marked otherwise.
 |---|---|
 | Adding money by UPI, debit card or net banking | Free |
 | Adding money by credit card | 2% of the amount |
-| Transfer to bank, first ₹25,000 in a calendar month | Free |
-| Transfer to bank, above ₹25,000 in a calendar month | 1% of the amount, minimum ₹5 |
+| Transfer to bank, first ₹10,000 in a calendar month | Free |
+| Transfer to bank, above ₹10,000 in a calendar month | 1.2% of the amount, minimum ₹5 |
 | Sending money to another Kesar Pay wallet | Free |
 | Kesar Lite top-up | Free |
 | Dormancy and reactivation | Free |
@@ -30,8 +30,8 @@ All Kesar Pay charges in one place. Charges include GST unless marked otherwise.
 | Virtual card | Free |
 | Physical card issuance | ₹199 |
 | Annual fee, from the second year | ₹99 |
-| Replacement card | ₹149 |
-| Foreign currency markup | 3.5% |
+| Replacement card | ₹199 |
+| Foreign currency markup | 2.5% |
 | Domestic ATM withdrawal, after 3 free in a month | ₹20 |
 
 ## Merchants
