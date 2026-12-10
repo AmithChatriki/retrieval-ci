@@ -57,9 +57,32 @@ def _pack(blocks: list[str]) -> list[str]:
     return parts
 
 
-def chunk_document(doc: Document) -> list[Chunk]:
+def _is_table(block: str) -> bool:
+    return block.lstrip().startswith("|")
+
+
+def _split_table_rows(text: str) -> list[str]:
+    """The table_split fault: each table row becomes a part on its own, without
+    the header row, the section heading or the article title. Prose is kept."""
+    parts: list[str] = []
+    for block in _blocks(text):
+        if _is_table(block):
+            rows = [r for r in block.splitlines() if r.startswith("|")]
+            parts.extend(rows[2:])  # skip the header row and the |---| separator
+        else:
+            parts.append(block)
+    return parts
+
+
+def chunk_document(doc: Document, split_tables: bool = False) -> list[Chunk]:
+    """`split_tables` reproduces a chunker bug for the evaluation; see ingest.Fault."""
     chunks: list[Chunk] = []
     for section, text in _sections(doc.body):
+        if split_tables and any(_is_table(b) for b in _blocks(text)):
+            for part in _split_table_rows(text):
+                body = part if _is_table(part) else f"{doc.title}\n{section}\n\n{part}"
+                chunks.append(Chunk(doc.doc_id, doc.doc_version, len(chunks), section, body))
+            continue
         parts = [text] if len(text) <= MAX_SECTION_CHARS else _pack(_blocks(text))
         for part in parts:
             chunks.append(

@@ -32,8 +32,10 @@ def run_questions(
     corpus: Mapping[str, Document],
     version: int,
     embedder: Embedder,
+    current_only: bool = True,
 ) -> list[QuestionResult]:
-    retriever = Retriever(records)
+    """`current_only=False` is the no_current_filter fault in the query path."""
+    retriever = Retriever(records, current_only=current_only)
     query_vectors = embedder.embed([q.text for q in questions])
     results = []
     for question, vector in zip(questions, query_vectors):

@@ -1,8 +1,13 @@
 """The pinned embedding model.
 
-The model is pinned to a Hugging Face commit, recorded in models.lock.json by
+Models are pinned to a Hugging Face commit, recorded in models.lock.json by
 `retrieval-ci pin-model`. Without the pin, an upstream update to the model would
 change every score and every CI verdict with no change in this repository.
+
+Two models are pinned. `primary` builds the index. `fault` is used only by the
+mixed_embed fault: a second model with the same 384 dimensions, so its vectors
+fit the index and search without error, which is exactly what makes a
+half-re-embedded index hard to notice.
 """
 
 import json
@@ -12,7 +17,10 @@ from typing import Protocol
 
 import numpy as np
 
-DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+MODELS = {
+    "primary": "sentence-transformers/all-MiniLM-L6-v2",
+    "fault": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+}
 LOCK_FILE = Path("models.lock.json")
 
 
@@ -34,21 +42,27 @@ class ModelPin:
         return f"{self.name}@{self.revision[:12]}"
 
 
-def read_pin(lock_file: Path = LOCK_FILE) -> ModelPin:
+def read_pin(role: str = "primary", lock_file: Path = LOCK_FILE) -> ModelPin:
     if not lock_file.exists():
         raise FileNotFoundError(
-            f"{lock_file} not found. Run `retrieval-ci pin-model` once to record the model revision."
+            f"{lock_file} not found. Run `retrieval-ci pin-model` once to record the model revisions."
         )
     data = json.loads(lock_file.read_text())
-    return ModelPin(name=data["name"], revision=data["revision"])
+    if role not in data:
+        raise KeyError(f"{lock_file} has no {role!r} model. Run `retrieval-ci pin-model` again.")
+    return ModelPin(name=data[role]["name"], revision=data[role]["revision"])
 
 
-def pin_model(name: str = DEFAULT_MODEL, lock_file: Path = LOCK_FILE) -> ModelPin:
+def pin_models(lock_file: Path = LOCK_FILE) -> dict[str, ModelPin]:
     from huggingface_hub import HfApi
 
-    pin = ModelPin(name=name, revision=HfApi().model_info(name).sha)
-    lock_file.write_text(json.dumps({"name": pin.name, "revision": pin.revision}, indent=2) + "\n")
-    return pin
+    api = HfApi()
+    pins = {role: ModelPin(name, api.model_info(name).sha) for role, name in MODELS.items()}
+    lock_file.write_text(
+        json.dumps({r: {"name": p.name, "revision": p.revision} for r, p in pins.items()}, indent=2)
+        + "\n"
+    )
+    return pins
 
 
 class SentenceTransformerEmbedder:

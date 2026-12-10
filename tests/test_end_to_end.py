@@ -1,49 +1,70 @@
-"""The full run: index v1, apply an edit as an update, check the result.
+"""Replay real corpus transitions with each fault and check what catches it.
 
-Runs with the stand-in embedder everywhere, and again with the real model when
-it has been pinned.
+Runs with the stand-in embedder everywhere, and again with the real models
+once they have been pinned. Faults that an invariant can see must be caught by
+that invariant with either embedder; the two behaviour-only faults are measured
+by the evaluation harness, since whether a question flips depends on the model.
 """
 
 import pytest
 
-from retrieval_ci.index import LanceIndex
+from retrieval_ci.index import MemoryIndex
 from retrieval_ci.ingest import Fault
 from retrieval_ci.labels import load_questions
-from retrieval_ci.run import run
+from retrieval_ci.run import check_update
 
-from conftest import CORPUS, QUESTIONS, copy_corpus, raise_lite_daily_limit
+from conftest import QUESTIONS
 
 
 @pytest.fixture(params=["hashing", pytest.param("model", marks=pytest.mark.model)])
-def embedder(request):
-    return request.getfixturevalue(f"{request.param}_embedder")
-
-
-def _run_update(tmp_path, embedder, faults=frozenset()):
-    head = copy_corpus(tmp_path)
-    raise_lite_daily_limit(head)
-    return run(
-        index=LanceIndex(tmp_path / "index"),
-        corpus_dir=head,
-        version=1,
-        questions=load_questions(QUESTIONS),
-        embedder=embedder,
-        base_dir=CORPUS,
-        faults=faults,
+def embedders(request):
+    return (
+        request.getfixturevalue(f"{request.param}_embedder"),
+        request.getfixturevalue(f"{request.param}_fault_embedder"),
     )
 
 
-def test_clean_update_passes(tmp_path, embedder):
-    report = _run_update(tmp_path, embedder)
-    assert report.passed, report.findings
+def _update(versions, embedders, base, head, *faults):
+    embedder, fault_embedder = embedders
+    return check_update(
+        lambda name: MemoryIndex(),
+        versions[base], base, versions[head], head,
+        load_questions(QUESTIONS), embedder, frozenset(faults), fault_embedder,
+    )
 
 
-def test_no_retire_is_caught_by_the_invariant_and_by_the_questions(tmp_path, embedder):
-    report = _run_update(tmp_path, embedder, faults=frozenset({Fault.NO_RETIRE}))
+def _checks(report, severity="fail"):
+    return {f.check for f in report.findings if f.severity == severity}
 
-    checks = {f.check for f in report.findings}
-    assert checks == {"current_versions", "stale_results"}
-    stale = [f.message for f in report.findings if f.check == "stale_results"]
-    # The question about the Lite daily limit now sees the old ₹2,000 chunk.
-    assert any(m.startswith("q-008 ") and "lite-limits@1#" in m for m in stale)
 
+@pytest.mark.parametrize("base,head", [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)])
+def test_every_clean_version_change_passes(versions, embedders, base, head):
+    report = _update(versions, embedders, base, head)
+    assert report.passed, report.failures
+
+
+def test_no_retire_is_caught_by_invariant_and_questions(versions, embedders):
+    report = _update(versions, embedders, 2, 3, Fault.NO_RETIRE)
+    assert {"current_versions", "against_rebuild", "stale_results"} <= _checks(report)
+
+
+def test_orphan_on_delete_is_caught(versions, embedders):
+    report = _update(versions, embedders, 3, 4, Fault.ORPHAN_ON_DELETE)
+    assert {"current_versions", "against_rebuild"} <= _checks(report)
+
+
+def test_mixed_embed_is_caught_by_the_model_id_not_the_vector_size(versions, embedders):
+    report = _update(versions, embedders, 2, 3, Fault.MIXED_EMBED)
+    assert {"embedding_model", "against_rebuild"} <= _checks(report)
+
+
+def test_no_current_filter_leaves_every_invariant_passing(versions, embedders):
+    report = _update(versions, embedders, 2, 3, Fault.NO_CURRENT_FILTER)
+    invariants = {"current_versions", "embedding_model", "against_rebuild", "preconditions"}
+    assert not invariants & _checks(report)
+    assert "stale_results" in _checks(report)
+
+
+def test_table_split_is_invisible_to_the_rebuild_comparison(versions, embedders):
+    report = _update(versions, embedders, 2, 3, Fault.TABLE_SPLIT)
+    assert not {"current_versions", "embedding_model", "against_rebuild"} & _checks(report)

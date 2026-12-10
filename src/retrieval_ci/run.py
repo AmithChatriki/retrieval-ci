@@ -1,15 +1,25 @@
-"""Build an index the way production would and run every check against it."""
+"""Build indexes the way production would and run every check against them."""
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
 
-from retrieval_ci.checks import Finding, check_current_versions, check_preconditions, check_stale_results
-from retrieval_ci.corpus import load_corpus
+from retrieval_ci.checks import (
+    Finding,
+    check_against_rebuild,
+    check_current_versions,
+    check_embedding_model,
+    check_flips,
+    check_preconditions,
+    check_stale_results,
+)
+from retrieval_ci.corpus import Document
 from retrieval_ci.embedding import Embedder
 from retrieval_ci.evaluate import QuestionResult, SegmentScore, run_questions, score
 from retrieval_ci.index import Index, current_versions
 from retrieval_ci.ingest import Fault, plan_rebuild, plan_update
 from retrieval_ci.labels import Question
+
+IndexFactory = Callable[[str], Index]
 
 
 @dataclass(frozen=True)
@@ -21,37 +31,89 @@ class RunReport:
     scores: tuple[SegmentScore, ...]
 
     @property
+    def failures(self) -> tuple[Finding, ...]:
+        return tuple(f for f in self.findings if f.severity == "fail")
+
+    @property
+    def warnings(self) -> tuple[Finding, ...]:
+        return tuple(f for f in self.findings if f.severity == "warn")
+
+    @property
     def passed(self) -> bool:
-        return not self.findings
+        return not self.failures
 
 
-def run(
-    index: Index,
-    corpus_dir: Path,
+def check_snapshot(
+    new_index: IndexFactory,
+    corpus: Mapping[str, Document],
     version: int,
     questions: list[Question],
     embedder: Embedder,
-    base_dir: Path | None = None,
-    faults: frozenset[Fault] = frozenset(),
 ) -> RunReport:
-    """With `base_dir`, the index is built from the base corpus first and then
-    brought up to date incrementally, which is how a production index changes.
-    Without it, the corpus is indexed from scratch."""
-    corpus = load_corpus(corpus_dir)
-    if base_dir is None:
-        index.apply(plan_rebuild(corpus, embedder))
-    else:
-        index.apply(plan_rebuild(load_corpus(base_dir), embedder))
-        indexed = current_versions(index.records())
-        index.apply(plan_update(indexed, corpus, embedder, faults))
-
+    """Index one corpus from scratch and check it. No base, so no flips."""
+    index = new_index("snapshot")
+    index.apply(plan_rebuild(corpus, embedder))
     records = index.records()
     results = run_questions(records, questions, corpus, version, embedder)
     findings = (
         check_preconditions(records, corpus, questions, results)
         + check_current_versions(records, corpus)
+        + check_embedding_model(records)
         + check_stale_results(results, corpus)
     )
+    return _report(version, records, findings, results)
+
+
+def check_update(
+    new_index: IndexFactory,
+    base: Mapping[str, Document],
+    base_version: int,
+    head: Mapping[str, Document],
+    head_version: int,
+    questions: list[Question],
+    embedder: Embedder,
+    faults: frozenset[Fault] = frozenset(),
+    fault_embedder: Embedder | None = None,
+) -> RunReport:
+    """Replay a corpus change the way production applies it.
+
+    The base index is built with the base code, which has no faults. The head's
+    code then brings it up to date incrementally, faults included. A clean
+    rebuild of the head corpus with the head's code is the reference.
+    """
+    index = new_index("updated")
+    index.apply(plan_rebuild(base, embedder))
+    base_results = run_questions(index.records(), questions, base, base_version, embedder)
+
+    index.apply(
+        plan_update(current_versions(index.records()), head, embedder, faults, fault_embedder)
+    )
+    rebuilt = new_index("rebuilt")
+    rebuilt.apply(plan_rebuild(head, embedder, faults & {Fault.TABLE_SPLIT}))
+
+    records = index.records()
+    results = run_questions(
+        records, questions, head, head_version, embedder,
+        current_only=Fault.NO_CURRENT_FILTER not in faults,
+    )
+    touched = {
+        d for d in base.keys() | head.keys()
+        if d not in base or d not in head or base[d].doc_version != head[d].doc_version
+    }
+    findings = (
+        check_preconditions(records, head, questions, results)
+        + check_current_versions(records, head)
+        + check_embedding_model(records)
+        + check_against_rebuild(records, rebuilt.records(), touched)
+        + check_stale_results(results, head)
+        + check_flips(base_results, results)
+    )
+    return _report(head_version, records, findings, results)
+
+
+def _report(
+    version: int, records: list, findings: list[Finding], results: list[QuestionResult]
+) -> RunReport:
     return RunReport(
         version=version,
         chunk_rows=len(records),
@@ -77,8 +139,8 @@ def format_report(report: RunReport) -> str:
             lines.append(f"  {r.question_id} ({r.method}) expected {wanted}; got {got}")
     lines.append("")
     if report.passed:
-        lines.append("PASS: no findings")
+        lines.append(f"PASS: {len(report.warnings)} warning(s)")
     else:
-        lines.append(f"FAIL: {len(report.findings)} findings")
-        lines += [f"  [{f.check}] {f.message}" for f in report.findings]
+        lines.append(f"FAIL: {len(report.failures)} failure(s), {len(report.warnings)} warning(s)")
+    lines += [f"  {f.severity.upper()} [{f.check}] {f.message}" for f in report.findings]
     return "\n".join(lines)
