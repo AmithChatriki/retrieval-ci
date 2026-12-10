@@ -1,0 +1,1849 @@
+{
+  "meta": {
+    "date": "2026-12-10",
+    "commit": "7bdad55",
+    "latest": 6,
+    "model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4",
+    "fault_model": "sentence-transformers/paraphrase-MiniLM-L6-v2@c9a2bfebc254",
+    "latency_ms": {
+      "bm25": {
+        "p50": 0.12004149994027102,
+        "p95": 0.17321700029242493
+      },
+      "dense": {
+        "p50": 0.09466649999012589,
+        "p95": 0.10916930013991077
+      },
+      "embed_query": {
+        "p50": 5.602957999599312,
+        "p95": 6.275670949753476
+      }
+    },
+    "seconds": 10.346482792000643
+  },
+  "summary": {
+    "faults": {
+      "no_retire": {
+        "dev": {
+          "applicable": 11,
+          "caught": 11,
+          "attributed": 11,
+          "missed": []
+        },
+        "held-out": {
+          "applicable": 8,
+          "caught": 8,
+          "attributed": 8,
+          "missed": []
+        }
+      },
+      "orphan_on_delete": {
+        "dev": {
+          "applicable": 2,
+          "caught": 2,
+          "attributed": 2,
+          "missed": []
+        },
+        "held-out": {
+          "applicable": 3,
+          "caught": 3,
+          "attributed": 3,
+          "missed": []
+        }
+      },
+      "mixed_embed": {
+        "dev": {
+          "applicable": 13,
+          "caught": 13,
+          "attributed": 13,
+          "missed": []
+        },
+        "held-out": {
+          "applicable": 9,
+          "caught": 9,
+          "attributed": 9,
+          "missed": []
+        }
+      },
+      "no_current_filter": {
+        "dev": {
+          "applicable": 11,
+          "caught": 11,
+          "attributed": 11,
+          "missed": []
+        },
+        "held-out": {
+          "applicable": 8,
+          "caught": 8,
+          "attributed": 8,
+          "missed": []
+        }
+      },
+      "table_split": {
+        "dev": {
+          "applicable": 5,
+          "caught": 0,
+          "attributed": 0,
+          "missed": [
+            "v1-v2",
+            "v2-v3",
+            "s05",
+            "s08",
+            "s11"
+          ]
+        },
+        "held-out": {
+          "applicable": 4,
+          "caught": 1,
+          "attributed": 1,
+          "missed": [
+            "v5-v6",
+            "s16",
+            "s17"
+          ]
+        }
+      }
+    },
+    "clean": {
+      "dev": {
+        "runs": 48,
+        "failed": [],
+        "warned": [
+          "v1-v2/correct",
+          "v1-v2/no_retire",
+          "v1-v2/orphan_on_delete",
+          "v1-v2/no_current_filter"
+        ]
+      },
+      "held-out": {
+        "runs": 28,
+        "failed": [],
+        "warned": [
+          "v5-v6/correct",
+          "v5-v6/orphan_on_delete"
+        ]
+      }
+    },
+    "gates": {
+      "catch no_retire": true,
+      "catch orphan_on_delete": true,
+      "catch mixed_embed": true,
+      "catch no_current_filter": true,
+      "catch table_split": false,
+      "attribution": true,
+      "false alarms, fail": true,
+      "false alarms, warn": true,
+      "determinism": true
+    },
+    "deterministic": true
+  },
+  "runs": [
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v1-v2",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model",
+        "flips"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v2-v3",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v3-v4",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "flips",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model",
+        "flips"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "flips",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v4-v5",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "flips"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model",
+        "flips"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "v5-v6",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s01",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s02",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s03",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s04",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s05",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s06",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s07",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s08",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s09",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s10",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s11",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s12",
+      "split": "dev",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s13",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s14",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s15",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s16",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s17",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": true,
+      "passed": true,
+      "warned": true,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s18",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "current_versions",
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": true,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "stale_results"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s19",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": null,
+      "applicable": true,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": "no_retire",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": "orphan_on_delete",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": "mixed_embed",
+      "applicable": true,
+      "passed": false,
+      "warned": false,
+      "failing_checks": [
+        "against_rebuild",
+        "embedding_model"
+      ],
+      "attributed": true
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": "no_current_filter",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    },
+    {
+      "update": "s20",
+      "split": "held-out",
+      "fault": "table_split",
+      "applicable": false,
+      "passed": true,
+      "warned": false,
+      "failing_checks": [],
+      "attributed": false
+    }
+  ]
+}

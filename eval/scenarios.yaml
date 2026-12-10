@@ -1,0 +1,226 @@
+# Clean corpus changes a help-centre team would make, each applied to a tagged
+# version. They measure false alarms and give each fault more places to show up.
+# Every edit bumps the article's doc_version. `split` decides where a scenario
+# counts: gates are tuned on dev, results are reported on held-out.
+
+- id: s01
+  split: dev
+  base: v1
+  description: Hyphenation fix in the Full KYC article
+  changes:
+    - edit: kyc-full
+      replace:
+        - ["A quiet, well lit room", "A quiet, well-lit room"]
+
+- id: s02
+  split: dev
+  base: v1
+  description: New FAQ section on dormant wallets
+  changes:
+    - edit: wallet-dormancy
+      replace:
+        - ["There is no charge for dormancy or reactivation.\n", "There is no charge for dormancy or reactivation.\n\n## Does dormancy affect my card?\n\nYes. While the wallet is dormant, your Kesar Card declines every payment, because it spends from the wallet. It works again as soon as the wallet is reactivated.\n"]
+
+- id: s03
+  split: dev
+  base: v1
+  description: Phone support moved above chat in Contact support
+  changes:
+    - edit: contact-support
+      replace:
+        - ["## In the app\n\nGo to Help and tap Chat with us. Chat is open 24 hours a day. You can attach screenshots and pick the transaction you need help with, which speeds things up.\n\n## By phone\n\nCall the support number shown in the app under Help. The same number is printed on the back of the physical Kesar Card. Lines are open 8 am to 10 pm every day. To block a card or report fraud, the line is open 24 hours a day: choose option 1.\n", "## By phone\n\nCall the support number shown in the app under Help. The same number is printed on the back of the physical Kesar Card. Lines are open 8 am to 10 pm every day. To block a card or report fraud, the line is open 24 hours a day: choose option 1.\n\n## In the app\n\nGo to Help and tap Chat with us. Chat is open 24 hours a day. You can attach screenshots and pick the transaction you need help with, which speeds things up.\n"]
+
+- id: s04
+  split: dev
+  base: v2
+  description: Clearer opening for card disputes
+  changes:
+    - edit: card-chargebacks
+      replace:
+        - ["If a card payment was not made by you, was charged twice, or the goods never arrived, you can raise a dispute.", "You can dispute a card payment that you did not make, that was charged twice, or for goods or services you never received."]
+
+- id: s05
+  split: dev
+  base: v2
+  description: New KYC error code added to the table
+  changes:
+    - edit: error-codes-kyc
+      replace:
+        - ["| K-214 | Your Minimum KYC has expired | Complete Full KYC to add money again |\n", "| K-214 | Your Minimum KYC has expired | Complete Full KYC to add money again |\n| K-220 | Your PAN is not active | Check your PAN status with the Income Tax Department, then try again |\n"]
+
+- id: s06
+  split: dev
+  base: v2
+  description: New article on bill payments
+  changes:
+    - add: |
+        ---
+        doc_id: bill-payments
+        title: Paying bills with Kesar Pay
+        category: wallet
+        audience: customer
+        doc_version: 1
+        updated: 2026-07-01
+        ---
+
+        # Paying bills with Kesar Pay
+
+        Pay electricity, water, gas, broadband and mobile bills from the Bills tab, using your Kesar Wallet balance.
+
+        ## Adding a biller
+
+        Choose the type of bill and your provider, then enter the consumer number printed on your bill. We fetch the amount due and the due date for you.
+
+        ## Reminders
+
+        We remind you 3 days before each due date. Switch reminders off for a biller from its settings.
+
+        ## If a payment does not reach the provider
+
+        Most bill payments reach the provider within a few minutes. If the provider has not confirmed it within 2 business days, the amount is returned to your wallet.
+
+- id: s07
+  split: dev
+  base: v2
+  description: Payouts overview withdrawn while the page is rewritten
+  changes:
+    - delete: payouts-overview
+
+- id: s08
+  split: dev
+  base: v3
+  description: Scheduled settlement added to the settlement options table
+  changes:
+    - edit: merchant-settlement
+      replace:
+        - ["| Instant settlement | Within 30 minutes of your request | 0.25% of the amount settled |\n", "| Instant settlement | Within 30 minutes of your request | 0.25% of the amount settled |\n| Scheduled settlement | At a time you choose each business day | Free |\n"]
+
+- id: s09
+  split: dev
+  base: v3
+  description: Travel tip added to international card usage
+  changes:
+    - edit: card-international-usage
+      replace:
+        - ["in case you need to block your card while abroad.", "in case you need to block your card while abroad. If you have a physical card, carry it as well as your phone: some merchants abroad accept only a physical card."]
+
+- id: s10
+  split: dev
+  base: v3
+  description: Faster first reply on complaints
+  changes:
+    - edit: grievance-redressal
+      replace:
+        - ["We acknowledge complaints at once with a reference number and reply within 48 hours.", "We acknowledge complaints at once with a reference number and reply within 24 hours."]
+        - ["or have not had one within 48 hours", "or have not had one within 24 hours"]
+
+- id: s11
+  split: dev
+  base: v1
+  description: Merchant card refunds added to the reversal timelines table
+  changes:
+    - edit: failed-transaction-reversals
+      replace:
+        - ["| Payment to a merchant from your wallet | Your Kesar Wallet | 2 business days |\n", "| Payment to a merchant from your wallet | Your Kesar Wallet | 2 business days |\n| Payment to a merchant by card | Your card | 5 to 7 business days |\n"]
+
+- id: s12
+  split: dev
+  base: v3
+  description: Government employee ID accepted for Full KYC, noted in two articles
+  changes:
+    - edit: kyc-documents
+      replace:
+        - ["- Driving licence\n\nPhotocopies", "- Driving licence\n- Government employee ID card\n\nPhotocopies"]
+    - edit: kyc-full
+      replace:
+        - ["- One other ID from the [accepted documents](kyc-documents.md) list", "- One other ID from the [accepted documents](kyc-documents.md) list, such as a passport or a government employee ID card"]
+
+- id: s13
+  split: held-out
+  base: v4
+  description: Wallet refunds article merged into the refund policy
+  changes:
+    - delete: wallet-refunds
+    - edit: refund-policy
+      replace:
+        - ["Open the transaction and tap Report a problem, or contact support. Include the transaction reference.\n", "Open the transaction and tap Report a problem, or contact support. Include the transaction reference.\n\n## Refunds from merchants\n\nWhen a merchant refunds a wallet payment, the money returns to your wallet as soon as the merchant starts the refund. Refunds for card or UPI payments go back to the card or bank account you paid from.\n"]
+
+- id: s14
+  split: held-out
+  base: v5
+  description: Payment links article withdrawn after the feature moved to the merchant app
+  changes:
+    - delete: collect-payment-links
+
+- id: s15
+  split: held-out
+  base: v6
+  description: Safety tips merged into Contact support
+  changes:
+    - delete: security-tips
+    - edit: contact-support
+      replace:
+        - ["See [Staying safe](security-tips.md).", "Entering your PIN always sends money out of your account, so anyone who asks for it to send you money is a scammer."]
+
+- id: s16
+  split: held-out
+  base: v5
+  description: Larger CSV uploads for payouts
+  changes:
+    - edit: payouts-limits-fees
+      replace:
+        - ["| Rows in one CSV upload | 5,000 |", "| Rows in one CSV upload | 10,000 |"]
+
+- id: s17
+  split: held-out
+  base: v6
+  description: Card PIN reset added to the schedule of charges
+  changes:
+    - edit: schedule-of-charges
+      replace:
+        - ["| Domestic ATM withdrawal | ₹20 | After 3 free withdrawals in a month |\n", "| Domestic ATM withdrawal | ₹20 | After 3 free withdrawals in a month |\n| Card PIN reset | Free | In the app under Card |\n"]
+
+- id: s18
+  split: held-out
+  base: v5
+  description: Auto top-up explained more plainly
+  changes:
+    - edit: lite-top-up
+      replace:
+        - ["Switch on Auto top-up to refill Pocket when the balance falls below an amount you choose.", "With Auto top-up on, Pocket refills itself whenever its balance drops below an amount you set."]
+
+- id: s19
+  split: held-out
+  base: v6
+  description: Cookie section added to the privacy notice
+  changes:
+    - edit: privacy-notice
+      replace:
+        - ["## Your choices\n", "## Cookies on our website\n\nOur website uses cookies to keep you signed in and to measure which pages are read. The app does not use cookies.\n\n## Your choices\n"]
+
+- id: s20
+  split: held-out
+  base: v4
+  description: New article for merchants on QR standees
+  changes:
+    - add: |
+        ---
+        doc_id: merchant-qr-standee
+        title: Ordering a QR standee
+        category: merchant
+        audience: merchant
+        doc_version: 1
+        updated: 2026-07-01
+        ---
+
+        # Ordering a QR standee
+
+        A QR standee is a printed stand with your Kesar Pay QR code, for your counter.
+
+        ## Ordering
+
+        Order from the merchant dashboard under QR codes. Your first standee is free; extra standees cost ₹150 each and are delivered within 5 business days.
+
+        ## Replacing a damaged standee
+
+        If the code is scratched or faded, order a replacement from the same screen. The old code keeps working until you deactivate it.

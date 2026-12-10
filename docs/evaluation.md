@@ -19,7 +19,7 @@ The corpus has six versions, tagged in git. Each version after the first makes o
 | v5 | A product renamed everywhere it appears | 14 edited | Identifier questions whose exact term changes; one change touching a third of the corpus |
 | v6 | Fee tables reformatted, facts unchanged | 5 edited | Chunking of tables; edits that should change nothing |
 
-On top of the tagged versions there are 20 small clean scenarios: patches a real docs team would make, such as fixing a typo, adding an FAQ entry, reordering sections, splitting one long article into two, or withdrawing one page. Each is applied to one of the tagged versions. They exist to measure false alarms and to give each fault more places to show up.
+On top of the tagged versions there are 20 small clean scenarios in `eval/scenarios.yaml`: patches a real docs team would make, such as fixing a hyphen, adding an FAQ section, moving a section, adding a table row, adding an article, or withdrawing a page and folding its content into another. Each is applied to one of the tagged versions. When a scenario withdraws an article, questions stop expecting that article as an answer. They exist to measure false alarms and to give each fault more places to show up.
 
 That gives 25 updates in total: 5 version transitions and 20 scenarios.
 

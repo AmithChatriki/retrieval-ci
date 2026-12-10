@@ -18,6 +18,7 @@ from retrieval_ci.evaluate import QuestionResult, SegmentScore, run_questions, s
 from retrieval_ci.index import Index, current_versions
 from retrieval_ci.ingest import Fault, plan_rebuild, plan_update
 from retrieval_ci.labels import Question
+from retrieval_ci.records import ChunkRecord
 
 IndexFactory = Callable[[str], Index]
 
@@ -29,6 +30,7 @@ class RunReport:
     findings: tuple[Finding, ...]
     results: tuple[QuestionResult, ...]
     scores: tuple[SegmentScore, ...]
+    records: tuple[ChunkRecord, ...]
 
     @property
     def failures(self) -> tuple[Finding, ...]:
@@ -112,7 +114,7 @@ def check_update(
 
 
 def _report(
-    version: int, records: list, findings: list[Finding], results: list[QuestionResult]
+    version: int, records: list[ChunkRecord], findings: list[Finding], results: list[QuestionResult]
 ) -> RunReport:
     return RunReport(
         version=version,
@@ -120,6 +122,7 @@ def _report(
         findings=tuple(findings),
         results=tuple(results),
         scores=tuple(score(results)),
+        records=tuple(records),
     )
 
 

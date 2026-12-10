@@ -1,11 +1,16 @@
 import argparse
+import json
+import subprocess
 import sys
 import tempfile
+import time
+from datetime import date
 from pathlib import Path
 
 from retrieval_ci.corpus import load_corpus
 from retrieval_ci.embedding import SentenceTransformerEmbedder, pin_models, read_pin
 from retrieval_ci.gitcorpus import export_corpus, load_all_versions, version_tags
+from retrieval_ci import harness
 from retrieval_ci.index import LanceIndex
 from retrieval_ci.ingest import Fault
 from retrieval_ci.labels import load_questions, parse_version
@@ -45,7 +50,15 @@ def main(argv: list[str] | None = None) -> int:
     lint_cmd = commands.add_parser("lint-labels", help="check the labeled questions against every tagged corpus version")
     lint_cmd.add_argument("--labels", type=Path, default=Path("eval/labels/questions.jsonl"))
 
+    evaluate = commands.add_parser("evaluate", help="run every update cleanly and under every fault")
+    evaluate.add_argument("--labels", type=Path, default=Path("eval/labels/questions.jsonl"))
+    evaluate.add_argument("--scenarios", type=Path, default=Path("eval/scenarios.yaml"))
+    evaluate.add_argument("--out", type=Path, default=Path("eval/results"))
+
     args = parser.parse_args(argv)
+
+    if args.command == "evaluate":
+        return _evaluate(args)
 
     if args.command == "pin-model":
         for role, pin in pin_models().items():
@@ -87,6 +100,40 @@ def main(argv: list[str] | None = None) -> int:
             )
     print(format_report(report))
     return 0 if report.passed else 1
+
+
+def _evaluate(args) -> int:
+    started = time.perf_counter()
+    embedder = SentenceTransformerEmbedder(read_pin("primary"))
+    fault_embedder = SentenceTransformerEmbedder(read_pin("fault"))
+    questions = load_questions(args.labels)
+    with tempfile.TemporaryDirectory(prefix="retrieval-ci-eval-") as workdir:
+        corpora = load_all_versions(REPO, Path(workdir))
+    updates = harness.version_steps(corpora) + harness.load_scenarios(args.scenarios, corpora)
+
+    runs = harness.run_matrix(updates, questions, embedder, fault_embedder, progress=print)
+    deterministic = harness.is_deterministic(updates[1], questions, embedder)
+    summary = harness.summarize(runs, deterministic)
+
+    latest = max(corpora)
+    snapshot = check_snapshot(lambda name: LanceIndex(Path(tempfile.mkdtemp()) / name), corpora[latest], latest, questions, embedder)
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    meta = {
+        "date": date.today().isoformat(),
+        "commit": commit,
+        "latest": latest,
+        "model": embedder.model_id,
+        "fault_model": fault_embedder.model_id,
+        "latency_ms": harness.query_latency_ms(list(snapshot.records), questions, embedder),
+        "seconds": time.perf_counter() - started,
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "latest.json").write_text(
+        json.dumps({"meta": meta, "summary": summary, "runs": [r.__dict__ for r in runs]}, indent=2) + "\n"
+    )
+    (args.out / "latest.md").write_text(harness.format_markdown(summary, meta))
+    print(harness.format_markdown(summary, meta))
+    return 0 if all(summary["gates"].values()) else 1
 
 
 if __name__ == "__main__":
