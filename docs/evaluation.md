@@ -6,7 +6,7 @@ Three things are measured: the CI as a detector (does it fail the right updates,
 
 ## The corpus
 
-The help centre and policy documents of a fictional payments company, written as Markdown with front matter (`doc_id`, `title`, `doc_version`). About a third of the documents carry tables, because tables are where chunking goes wrong. All of it is synthetic.
+The help centre and policy documents of a fictional payments company, written as Markdown with front matter (`doc_id`, `title`, `category`, `audience`, `doc_version`, `updated`). A third of the documents carry tables, because tables are where chunking goes wrong, and several pages carry worked examples whose figures must change when a fee changes. All of it is synthetic.
 
 The corpus has six versions, tagged in git. Each version after the first makes one kind of change:
 
@@ -16,7 +16,7 @@ The corpus has six versions, tagged in git. Each version after the first makes o
 | v2 | New product line added | +6 (48) | Additions; new content competing with old for rank |
 | v3 | Fees and limits changed, in prose and in tables | 4 edited | Retirement of old versions; answers that change |
 | v4 | Three policies withdrawn | 3 deleted (45) | Deletes |
-| v5 | A product renamed everywhere it appears | 8 edited | Identifier questions whose exact term changes |
+| v5 | A product renamed everywhere it appears | 14 edited | Identifier questions whose exact term changes; one change touching a third of the corpus |
 | v6 | Fee tables reformatted, facts unchanged | 5 edited | Chunking of tables; edits that should change nothing |
 
 On top of the tagged versions there are 20 small clean scenarios: patches a real docs team would make, such as fixing a typo, adding an FAQ entry, reordering sections, splitting one long article into two, or withdrawing one page. Each is applied to one of the tagged versions. They exist to measure false alarms and to give each fault more places to show up.
