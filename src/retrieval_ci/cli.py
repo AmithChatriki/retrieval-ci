@@ -3,10 +3,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+from retrieval_ci.gitcorpus import load_all_versions
 from retrieval_ci.embedding import DEFAULT_MODEL, SentenceTransformerEmbedder, pin_model, read_pin
 from retrieval_ci.index import LanceIndex
 from retrieval_ci.ingest import Fault
 from retrieval_ci.labels import load_questions, parse_version
+from retrieval_ci.lint import lint
 from retrieval_ci.run import format_report, run
 
 
@@ -27,7 +29,19 @@ def main(argv: list[str] | None = None) -> int:
         help="inject a bug into the update path (repeatable)",
     )
 
+    lint_cmd = commands.add_parser("lint-labels", help="check the labeled questions against every tagged corpus version")
+    lint_cmd.add_argument("--labels", type=Path, default=Path("eval/labels/questions.jsonl"))
+
     args = parser.parse_args(argv)
+
+    if args.command == "lint-labels":
+        with tempfile.TemporaryDirectory(prefix="retrieval-ci-lint-") as workdir:
+            corpora = load_all_versions(Path("."), Path(workdir))
+        problems = lint(load_questions(args.labels), corpora)
+        for problem in problems:
+            print(problem)
+        print(f"{len(problems)} problems across versions v{min(corpora)} to v{max(corpora)}")
+        return 1 if problems else 0
 
     if args.command == "pin-model":
         p = pin_model(args.name)

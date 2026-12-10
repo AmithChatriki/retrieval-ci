@@ -47,7 +47,7 @@ Stored as JSONL in `eval/labels/questions.jsonl`:
 | Paraphrase | Asks for the same fact in different words from the document | Dense |
 | Context | The answering chunk only makes sense with its heading or table header, such as a table row whose product name sits in the section title | Both; depends on the chunker carrying headings into chunks |
 
-Two rules are checked by a script, not by eye. Every identifier question contains at least one token that appears in its target chunk and in fewer than 3 other chunks. Every paraphrase question shares less than 30% of its content words with its target chunk.
+Two rules are checked by a script, not by eye. Every identifier question contains at least one token that appears in its target chunk and in no more than 2 other documents. Rarity is counted by document, not chunk, because every chunk carries its article's title. Every paraphrase question shares less than 30% of its content words with its target chunk.
 
 ### Size
 
