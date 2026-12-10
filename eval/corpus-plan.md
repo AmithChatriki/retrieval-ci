@@ -27,11 +27,13 @@ This file fixes the facts each version states and the documents each version cha
 | v5 | Kesar Lite renamed Kesar Pocket, everywhere it is named | Edits 14: `account-types`, `kyc-minimum`, `change-mobile-number`, `account-closure`, `wallet-overview`, `wallet-limits`, `add-money`, `lite-overview`, `lite-limits`, `lite-top-up`, `lite-lost-device`, `privacy-notice`, `error-codes-payments`, `schedule-of-charges` |
 | v6 | Charge tables reformatted, no fact changes | Edits `wallet-limits`, `card-fees`, `merchant-mdr-pricing`, `payouts-limits-fees`, `schedule-of-charges` |
 
-`doc_id` never changes, including through the rename in v5. Two other documents name Kesar Lite, `cashback-terms` and `welcome-offer-terms`, but both are deleted in v4.
+`doc_id` never changes, including through the rename in v5. In v5, `lite-overview` gains one sentence that still names Kesar Lite, saying the product was renamed, as a real help centre would.
+
+Edited documents get `doc_version` one higher and `updated` set to the version's date: v2 2026-02-16, v3 2026-03-09, v5 2026-05-11, v6 2026-06-08. v6 changes table layout only, adding columns or turning rows into columns, and keeps every section heading. Two other documents name Kesar Lite, `cashback-terms` and `welcome-offer-terms`, but both are deleted in v4.
 
 ## Front matter
 
-`doc_id`, `title`, `category` (account, wallet, lite, card, merchant, policy, support, charges), `audience` (customer, merchant, all), `doc_version` and `updated`. `doc_version` increases by one on every edit; `updated` is set to the date of the version that edits it. `corpus/README.md` has no front matter and is never indexed.
+`doc_id`, `title`, `category` (account, wallet, lite, card, credit, merchant, policy, support, charges), `audience` (customer, merchant, all), `doc_version` and `updated`. `doc_version` increases by one on every edit; `updated` is set to the date of the version that edits it. `corpus/README.md` has no front matter and is never indexed.
 
 ## Facts that change
 
@@ -78,6 +80,12 @@ Worked examples change with the facts they use. Each one is rewritten in the ver
 | Payout daily limit | ₹10,00,000 per business | `payouts-limits-fees` |
 | Merchant fee example | ₹1,000 by credit card: fee ₹18, GST ₹3.24, settled ₹978.76 | `merchant-mdr-pricing` |
 | Payout fee example | 200 payouts of ₹750 to banks: ₹600 | `payouts-limits-fees` |
+| Credit Line limit | ₹5,000 to ₹60,000, set on approval | `credit-line-overview` (from v2) |
+| Credit Line eligibility | 21 or older, Full KYC, account open 6 months, PAN linked | `credit-line-eligibility` (from v2) |
+| Credit Line statement and due date | Generated on the 1st, due on the 15th | `credit-line-repayment` (from v2) |
+| Credit Line interest | 3% a month on the amount unpaid after the due date; example ₹3,000 unpaid, about ₹90 | `credit-line-fees` (from v2) |
+| Credit Line late fee | ₹100 up to ₹1,000 unpaid, ₹400 from ₹1,001 to ₹10,000, ₹750 above | `credit-line-late-payment` (from v2) |
+| Credit Line failed autopay | ₹50; one retry at 6 pm | `credit-line-fees`, `credit-line-autopay` (from v2) |
 | Policy effective date | 1 November 2025 | `refund-policy`, `privacy-notice`, `fraud-liability`, `cashback-terms`, `referral-terms`, `welcome-offer-terms` |
 | Payment link expiry | 30 days by default, up to 180 | `collect-payment-links` |
 | Merchant refund window | 180 days from payment | `merchant-refunds` |

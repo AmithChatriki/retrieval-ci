@@ -1,15 +1,18 @@
 import hashlib
 import shutil
+import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from retrieval_ci.embedding import LOCK_FILE, SentenceTransformerEmbedder, read_pin
+from retrieval_ci.gitcorpus import export_corpus
 from retrieval_ci.retrieval import tokenize
 
 REPO = Path(__file__).resolve().parents[1]
-CORPUS = REPO / "corpus"
+# Tests run against corpus v1 as tagged, whatever version the working tree is at.
+CORPUS = export_corpus(REPO, "v1", Path(tempfile.mkdtemp(prefix="retrieval-ci-v1-")))
 QUESTIONS = REPO / "eval" / "labels" / "questions.jsonl"
 
 
