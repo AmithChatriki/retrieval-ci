@@ -6,10 +6,11 @@ an empty index contains no stale chunks, and that must not read as healthy.
 """
 
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
+from retrieval_ci.chunking import Chunk
 from retrieval_ci.corpus import Document
 from retrieval_ci.evaluate import METHODS, QuestionResult
 from retrieval_ci.labels import SEGMENTS, Question
@@ -182,3 +183,36 @@ def check_flips(base: list[QuestionResult], head: list[QuestionResult]) -> list[
                         Finding("mrr", f"{method} {segment}: MRR fell by {drop:.3f}", "warn")
                     )
     return findings
+
+
+Chunker = Callable[[Document], list[Chunk]]
+
+
+def chunking_changes(base: Mapping[str, Document], base_chunker: Chunker, head_chunker: Chunker) -> list[str]:
+    """Articles of the base corpus that the head's code chunks differently from the base's code."""
+    return sorted(
+        doc_id for doc_id, doc in base.items()
+        if [c.text for c in base_chunker(doc)] != [c.text for c in head_chunker(doc)]
+    )
+
+
+def check_chunker_drift(
+    base: Mapping[str, Document], base_chunker: Chunker, head_chunker: Chunker
+) -> list[Finding]:
+    """The same text must chunk the same way before and after the change.
+
+    An incremental update re-chunks only the articles it touches, so a new
+    chunker leaves the index split between old and new chunking, and the
+    questions rarely notice: the prose around a mangled table still ranks.
+    A chunker change needs a deliberate full reindex, so the CI stops it here.
+    """
+    changed = chunking_changes(base, base_chunker, head_chunker)
+    if not changed:
+        return []
+    return [
+        Finding(
+            "chunker_drift",
+            f"the change chunks {len(changed)} unchanged base article(s) differently, "
+            f"such as {', '.join(changed[:3])}; a new chunker needs a full reindex, not an incremental update",
+        )
+    ]

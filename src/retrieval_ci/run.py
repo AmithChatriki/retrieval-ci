@@ -6,12 +6,14 @@ from dataclasses import dataclass
 from retrieval_ci.checks import (
     Finding,
     check_against_rebuild,
+    check_chunker_drift,
     check_current_versions,
     check_embedding_model,
     check_flips,
     check_preconditions,
     check_stale_results,
 )
+from retrieval_ci.chunking import chunk_document
 from retrieval_ci.corpus import Document
 from retrieval_ci.embedding import Embedder
 from retrieval_ci.evaluate import QuestionResult, SegmentScore, run_questions, score
@@ -107,10 +109,18 @@ def check_update(
         + check_current_versions(records, head)
         + check_embedding_model(records)
         + check_against_rebuild(records, rebuilt.records(), touched)
+        + check_chunker_drift(base, chunk_document, head_chunker(faults))
         + check_stale_results(results, head)
         + check_flips(base_results, results)
     )
     return _report(head_version, records, findings, results)
+
+
+def head_chunker(faults: frozenset[Fault]):
+    """The head's chunking code. In CI the base and head chunkers come from two
+    checkouts; in the evaluation the head's differs only by the table_split fault."""
+    split = Fault.TABLE_SPLIT in faults
+    return lambda doc: chunk_document(doc, split_tables=split)
 
 
 def _report(

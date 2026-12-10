@@ -3,9 +3,10 @@
 An update is either a step between tagged corpus versions or one of the clean
 scenarios in eval/scenarios.yaml. Each update runs once with correct ingest
 and once per fault. A faulty run is applicable when the fault changed the
-index or the search results compared with the clean run; it then measures the
-catch rate. A faulty run that changed nothing is a clean run in disguise, and
-joins the correct runs in measuring false alarms.
+index, the search results, or how the code chunks the base corpus, compared
+with the clean run; it then measures the catch rate. A faulty run that changed
+none of these is a clean run in disguise, and joins the correct runs in
+measuring false alarms.
 """
 
 import statistics
@@ -23,7 +24,9 @@ from retrieval_ci.ingest import Fault
 from retrieval_ci.labels import Question, parse_version
 from retrieval_ci.records import ChunkRecord
 from retrieval_ci.retrieval import Retriever
-from retrieval_ci.run import RunReport, check_update
+from retrieval_ci.checks import chunking_changes
+from retrieval_ci.chunking import chunk_document
+from retrieval_ci.run import RunReport, check_update, head_chunker
 
 # Version steps tuned on (dev) and reported on (held-out), as in docs/evaluation.md.
 HELD_OUT_FROM = 4
@@ -35,7 +38,7 @@ EXPECTED_CHECKS = {
     Fault.ORPHAN_ON_DELETE: {"current_versions", "against_rebuild", "stale_results"},
     Fault.MIXED_EMBED: {"embedding_model", "against_rebuild", "flips"},
     Fault.NO_CURRENT_FILTER: {"stale_results", "flips"},
-    Fault.TABLE_SPLIT: {"flips"},
+    Fault.TABLE_SPLIT: {"chunker_drift", "flips"},
 }
 
 
@@ -151,8 +154,12 @@ def run_matrix(
         clean = check(frozenset())
         runs.append(_run(update, None, True, clean))
         for fault in Fault:
-            report = check(frozenset({fault}))
-            runs.append(_run(update, fault, _fingerprint(report) != _fingerprint(clean), report))
+            faults = frozenset({fault})
+            report = check(faults)
+            applicable = _fingerprint(report) != _fingerprint(clean) or bool(
+                chunking_changes(update.base, chunk_document, head_chunker(faults))
+            )
+            runs.append(_run(update, fault, applicable, report))
         progress(f"{update.id}: done")
     return runs
 
@@ -209,7 +216,8 @@ def query_latency_ms(
 
 
 # Gates from docs/evaluation.md, judged on the held-out split.
-INVARIANT_FAULTS = {Fault.NO_RETIRE, Fault.ORPHAN_ON_DELETE, Fault.MIXED_EMBED}
+# Faults with a deterministic check behind them must be caught every time.
+INVARIANT_FAULTS = {Fault.NO_RETIRE, Fault.ORPHAN_ON_DELETE, Fault.MIXED_EMBED, Fault.TABLE_SPLIT}
 BEHAVIOUR_MISSES_ALLOWED = 1
 ATTRIBUTION_MIN = 0.9
 CLEAN_WARNINGS_ALLOWED = 2

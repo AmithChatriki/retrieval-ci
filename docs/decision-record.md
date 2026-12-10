@@ -34,6 +34,7 @@ This project also builds the RAG stack that later projects reuse: Erasure Proof 
 10. **The corpus is synthetic, with a scripted history.** It is the help centre and policy documents of a fictional company, tagged `v1` to `v6` in git. Each version after the first makes one kind of change: new documents, a changed fee, a deleted policy, a renamed product, reformatted tables. Every failure has to be seeded and labeled on purpose, and Erasure Proof needs synthetic personal records added to the same corpus later.
 11. **Faults are flags in the ingest code.** The evaluation harness switches each fault on, applies a version change, and records whether the CI caught it. A set of clean, legitimate corpus changes runs the same way to measure false alarms.
 12. **The checks work on plain records, not LanceDB calls.** Ingest is a function from one set of chunk records and a corpus diff to the next set. The same check code reads records from LanceDB in CI and from a JSON bundle in the browser demo, where a JavaScript port runs under a parity test against the Python results.
+13. **A changed chunker fails the update.** The CI chunks the base corpus with the base code and with the head code; if any article chunks differently, the update fails and asks for a deliberate full reindex. An incremental update re-chunks only the articles it touches, so a new chunker leaves the index split between two chunkings. The first evaluation showed the questions alone catch this poorly: a chunker that broke tables into bare rows was caught in 1 of 9 applicable runs, because the prose around each table still ranked. This check catches any chunker change, including a real improvement, which is the point: re-chunking is a decision, not a side effect.
 
 ## Alternatives rejected
 
@@ -46,6 +47,7 @@ This project also builds the RAG stack that later projects reuse: Erasure Proof 
 | Stored baseline file | Can be edited in the PR it judges, and goes stale. Computing the base in the same job removes both problems. |
 | Detect mixed embeddings by vector dimension | Two models with the same dimension pass a dimension check and still corrupt similarity scores. |
 | A real public docs corpus with its own git history | More credible on first read, but its edits do not line up with the failure classes, so most changes would test nothing and the demo would have no clear story per version. |
+| Rely on the questions to catch a chunker change | Measured: 1 of 9 applicable runs caught. A table split into rows still leaves the section's prose ranking. |
 | One aggregate hit@k gate | An index can hold a high overall score while one segment fails completely. Gates are per segment, and per question flips are listed. |
 
 ## Consequences

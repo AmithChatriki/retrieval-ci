@@ -66,14 +66,16 @@ Each fault is a flag in the incremental ingest path. The clean rebuild path neve
 | `no_retire` | Writes the new version of a document and leaves the old one marked current | Edits a document | Invariant (one current version per `doc_id`); behavioral (old version in top 5) |
 | `orphan_on_delete` | Removes a deleted document from the source list but not its chunks | Deletes a document | Invariant (no chunks for deleted documents); behavioral (deleted document retrievable) |
 | `mixed_embed` | Embeds changed chunks with a second model of the same dimension | Adds or edits a document | Invariant (one `embed_model_id`); behavioral (dense hit@5 drop) |
-| `no_current_filter` | Query path drops the `is_current` filter | Any update that leaves retired versions in the index | Behavioral only. The index is correct, so every invariant passes. |
-| `table_split` | Chunker splits tables row by row and drops the header | Adds or edits a document with a table | Behavioral only. The clean rebuild uses the same chunker, so the two indexes match. |
+| `no_current_filter` | Query path drops the `is_current` filter | Any update that leaves retired versions in the index | Behavioral only. The index and the chunking are correct, so every other check passes. |
+| `table_split` | Chunker splits tables into bare rows, without the title, heading or header row | Always: it is a change to the code, so it is present whatever the update touches | Chunker drift (the base corpus chunks differently under the head's code); behavioral (context questions flip). The clean rebuild uses the same chunker, so the rebuild comparison cannot see it. |
 
-The last two show why the CI needs both layers. Invariant checks compare the updated index with a rebuild that runs the same head code, so a bug in the query path or in the chunker itself looks correct to them.
+The CI has three layers, and the last two faults show why. Invariant checks compare the updated index with a rebuild that runs the same head code, so a bug in the query path or in the chunker itself looks correct to them. A chunker drift check compares how the base and head code chunk the same base text, which catches any chunker change. A query-path bug changes neither the index nor the chunking, so only the questions can see it.
+
+The chunker drift check was added after the first evaluation. With questions alone, `table_split` was caught in 1 of 9 applicable runs: breaking a table into rows leaves the prose around it, with its heading, still ranking. See `eval/results/history.md`.
 
 ### The test matrix
 
-Every fault is run on every one of the 25 updates: 125 runs. A run is **applicable** when the fault actually changes the index or the query results compared with correct ingest. Applicable runs measure catch rate. A run where the fault changes nothing, such as `orphan_on_delete` on an update with no deletes, joins the clean set alongside the 25 correct updates and measures false alarms.
+Every fault is run on every one of the 25 updates: 125 runs. A run is **applicable** when the fault actually changes the index, the query results, or how the code chunks the base corpus, compared with correct ingest. Applicable runs measure catch rate. A run where the fault changes nothing, such as `orphan_on_delete` on an update with no deletes, joins the clean set alongside the 25 correct updates and measures false alarms.
 
 ## Metrics
 
@@ -108,8 +110,8 @@ Flip gates are set in whole questions. With 22 questions in a segment, one quest
 
 | Gate | Threshold |
 |---|---|
-| Catch rate, `no_retire`, `orphan_on_delete`, `mixed_embed` | Every applicable run |
-| Catch rate, `no_current_filter`, `table_split` | All but at most 1 applicable run per fault |
+| Catch rate, `no_retire`, `orphan_on_delete`, `mixed_embed`, `table_split` | Every applicable run |
+| Catch rate, `no_current_filter` | All but at most 1 applicable run |
 | Attribution | 90% or higher of caught runs |
 | False alarms, fail | 0 clean runs |
 | False alarms, warn | 2 clean runs or fewer |
@@ -117,7 +119,7 @@ Flip gates are set in whole questions. With 22 questions in a segment, one quest
 | CI wall time, p95 | 10 minutes or less |
 | Demo parity | No differences |
 
-Faults with an invariant behind them must always be caught: an exact check that misses is a bug in the check. The two behavior-only faults depend on a labeled question touching the affected content, so one miss is tolerated and each miss is written up as a coverage gap.
+Faults with a deterministic check behind them must always be caught: an exact check that misses is a bug in the check. The behavior-only fault depends on a labeled question touching the affected content, so one miss is tolerated and each miss is written up as a coverage gap.
 
 ## Dev and held-out split
 

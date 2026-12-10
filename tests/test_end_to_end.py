@@ -65,6 +65,12 @@ def test_no_current_filter_leaves_every_invariant_passing(versions, embedders):
     assert "stale_results" in _checks(report)
 
 
-def test_table_split_is_invisible_to_the_rebuild_comparison(versions, embedders):
+def test_table_split_is_invisible_to_the_rebuild_but_caught_as_chunker_drift(versions, embedders):
     report = _update(versions, embedders, 2, 3, Fault.TABLE_SPLIT)
     assert not {"current_versions", "embedding_model", "against_rebuild"} & _checks(report)
+    assert "chunker_drift" in _checks(report)
+
+
+def test_chunker_drift_fires_even_when_the_update_touches_no_table(versions, embedders):
+    report = _update(versions, embedders, 3, 4, Fault.TABLE_SPLIT)
+    assert "chunker_drift" in _checks(report)

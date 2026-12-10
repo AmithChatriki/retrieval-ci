@@ -35,5 +35,6 @@ def test_matrix_on_one_step(versions, hashing_embedder, hashing_fault_embedder):
     assert by_fault[None].passed
     orphan = by_fault[Fault.ORPHAN_ON_DELETE.value]
     assert orphan.applicable and not orphan.passed and orphan.attributed
-    # v3 to v4 only deletes, so a chunker bug changes nothing: it counts as a clean run.
-    assert not by_fault[Fault.TABLE_SPLIT.value].applicable
+    # v3 to v4 only deletes, but a changed chunker is in the code whatever the update touches.
+    table_split = by_fault[Fault.TABLE_SPLIT.value]
+    assert table_split.applicable and not table_split.passed and table_split.attributed

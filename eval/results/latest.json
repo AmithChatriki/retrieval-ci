@@ -1,25 +1,25 @@
 {
   "meta": {
     "date": "2026-12-10",
-    "commit": "7bdad55",
+    "commit": "f9790c6",
     "latest": 6,
     "model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4",
     "fault_model": "sentence-transformers/paraphrase-MiniLM-L6-v2@c9a2bfebc254",
     "latency_ms": {
       "bm25": {
-        "p50": 0.12004149994027102,
-        "p95": 0.17321700029242493
+        "p50": 0.11716649987647543,
+        "p95": 0.16006460082280682
       },
       "dense": {
-        "p50": 0.09466649999012589,
-        "p95": 0.10916930013991077
+        "p50": 0.09216699982061982,
+        "p95": 0.09982675028368249
       },
       "embed_query": {
-        "p50": 5.602957999599312,
-        "p95": 6.275670949753476
+        "p50": 5.2381040004547685,
+        "p95": 6.068274900280812
       }
     },
-    "seconds": 10.346482792000643
+    "seconds": 10.03603833300076
   },
   "summary": {
     "faults": {
@@ -81,32 +81,22 @@
       },
       "table_split": {
         "dev": {
-          "applicable": 5,
-          "caught": 0,
-          "attributed": 0,
-          "missed": [
-            "v1-v2",
-            "v2-v3",
-            "s05",
-            "s08",
-            "s11"
-          ]
+          "applicable": 15,
+          "caught": 15,
+          "attributed": 15,
+          "missed": []
         },
         "held-out": {
-          "applicable": 4,
-          "caught": 1,
-          "attributed": 1,
-          "missed": [
-            "v5-v6",
-            "s16",
-            "s17"
-          ]
+          "applicable": 10,
+          "caught": 10,
+          "attributed": 10,
+          "missed": []
         }
       }
     },
     "clean": {
       "dev": {
-        "runs": 48,
+        "runs": 38,
         "failed": [],
         "warned": [
           "v1-v2/correct",
@@ -116,7 +106,7 @@
         ]
       },
       "held-out": {
-        "runs": 28,
+        "runs": 22,
         "failed": [],
         "warned": [
           "v5-v6/correct",
@@ -129,7 +119,7 @@
       "catch orphan_on_delete": true,
       "catch mixed_embed": true,
       "catch no_current_filter": true,
-      "catch table_split": false,
+      "catch table_split": true,
       "attribution": true,
       "false alarms, fail": true,
       "false alarms, warn": true,
@@ -196,10 +186,12 @@
       "split": "dev",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": true,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "v2-v3",
@@ -266,10 +258,12 @@
       "split": "dev",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": true,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "v3-v4",
@@ -329,11 +323,13 @@
       "update": "v3-v4",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "v4-v5",
@@ -405,6 +401,7 @@
       "passed": false,
       "warned": true,
       "failing_checks": [
+        "chunker_drift",
         "flips"
       ],
       "attributed": true
@@ -474,10 +471,12 @@
       "split": "held-out",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": true,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s01",
@@ -542,11 +541,13 @@
       "update": "s01",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s02",
@@ -611,11 +612,13 @@
       "update": "s02",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s03",
@@ -680,11 +683,13 @@
       "update": "s03",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s04",
@@ -749,11 +754,13 @@
       "update": "s04",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s05",
@@ -819,10 +826,12 @@
       "split": "dev",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s06",
@@ -881,11 +890,13 @@
       "update": "s06",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s07",
@@ -945,11 +956,13 @@
       "update": "s07",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s08",
@@ -1015,10 +1028,12 @@
       "split": "dev",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s09",
@@ -1083,11 +1098,13 @@
       "update": "s09",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s10",
@@ -1152,11 +1169,13 @@
       "update": "s10",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s11",
@@ -1222,10 +1241,12 @@
       "split": "dev",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s12",
@@ -1290,11 +1311,13 @@
       "update": "s12",
       "split": "dev",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s13",
@@ -1363,11 +1386,13 @@
       "update": "s13",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s14",
@@ -1427,11 +1452,13 @@
       "update": "s14",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s15",
@@ -1500,11 +1527,13 @@
       "update": "s15",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s16",
@@ -1570,10 +1599,12 @@
       "split": "held-out",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": true,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s17",
@@ -1639,10 +1670,12 @@
       "split": "held-out",
       "fault": "table_split",
       "applicable": true,
-      "passed": true,
+      "passed": false,
       "warned": true,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s18",
@@ -1707,11 +1740,13 @@
       "update": "s18",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s19",
@@ -1776,11 +1811,13 @@
       "update": "s19",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     },
     {
       "update": "s20",
@@ -1839,11 +1876,13 @@
       "update": "s20",
       "split": "held-out",
       "fault": "table_split",
-      "applicable": false,
-      "passed": true,
+      "applicable": true,
+      "passed": false,
       "warned": false,
-      "failing_checks": [],
-      "attributed": false
+      "failing_checks": [
+        "chunker_drift"
+      ],
+      "attributed": true
     }
   ]
 }
