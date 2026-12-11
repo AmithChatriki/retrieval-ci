@@ -78,6 +78,11 @@ def main(argv: list[str] | None = None) -> int:
     lint_cmd = commands.add_parser("lint-labels", help="check the labeled questions against every tagged corpus version")
     lint_cmd.add_argument("--labels", type=Path, default=LABELS)
 
+    demo = commands.add_parser("export-demo", help="write the data the browser demo runs on")
+    demo.add_argument("--labels", type=Path, default=LABELS)
+    demo.add_argument("--results", type=Path, default=Path("eval/results/latest.json"))
+    demo.add_argument("--out", type=Path, default=Path("demo/data"))
+
     evaluate = commands.add_parser("evaluate", help="run every update cleanly and under every fault")
     evaluate.add_argument("--labels", type=Path, default=LABELS)
     evaluate.add_argument("--scenarios", type=Path, default=Path("eval/scenarios.yaml"))
@@ -90,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         "snapshot": _snapshot,
         "ci": _ci,
         "lint-labels": _lint_labels,
+        "export-demo": _export_demo,
         "evaluate": _evaluate,
     }
     if args.command == "check" and args.fault and args.base is None:
@@ -171,6 +177,25 @@ def _ci(args) -> int:
     args.report.write_text(markdown)
     print(format_report(report))
     return 0 if report.passed else 1
+
+
+def _export_demo(args) -> int:
+    from retrieval_ci import demo
+
+    embedder = SentenceTransformerEmbedder(read_pin("primary"))
+    fault_embedder = SentenceTransformerEmbedder(read_pin("fault"))
+    with tempfile.TemporaryDirectory(prefix="retrieval-ci-demo-") as workdir:
+        corpora = load_all_versions(REPO, Path(workdir))
+    results = json.loads(args.results.read_text()) if args.results.exists() else None
+    meta = demo.with_meta_from_results(
+        {"exported": date.today().isoformat(), "commit": short(REPO, "HEAD")}, results
+    )
+    data, parity = demo.export(corpora, load_questions(args.labels), embedder, fault_embedder, meta)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "demo.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
+    (args.out / "parity.json").write_text(json.dumps(parity, separators=(",", ":"), ensure_ascii=False))
+    print(f"Wrote {args.out / 'demo.json'} and {args.out / 'parity.json'} for corpus v{min(corpora)} to v{max(corpora)}")
+    return 0
 
 
 def _evaluate(args) -> int:

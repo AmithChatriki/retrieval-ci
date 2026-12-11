@@ -25,3 +25,6 @@ htmlcov/
 # Editor and OS
 .vscode/
 .DS_Store
+
+# Design tool working files (screenshots, briefs)
+.impeccable/

@@ -12,6 +12,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# Only for demo/record_answers.py, which records the answer card once.
+demo = ["anthropic>=2.0", "python-dotenv>=1.0"]
 
 [project.scripts]
 retrieval-ci = "retrieval_ci.cli:main"
