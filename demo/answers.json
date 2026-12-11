@@ -1,0 +1,195 @@
+{
+  "model": "claude-haiku-5-5",
+  "date": "2026-12-11",
+  "commit": "9b42536",
+  "calls": 14,
+  "tokens": {
+    "input": 11504,
+    "output": 2081
+  },
+  "note": "One call per answer, recorded as returned, with the five BM25 chunks as the only context: 11,504 input and 2,081 output tokens in all. The prompt is in demo/record_answers.py.",
+  "items": [
+    {
+      "question_id": "q-003",
+      "step": "v2-v3",
+      "fault": "no_retire",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "card-international-usage@1#03",
+          "card-fees@2#02",
+          "schedule-of-charges@2#02",
+          "refund-policy@1#02",
+          "card-fees@2#01"
+        ],
+        "answer": "The foreign currency markup on the Kesar Card is 2.5% of the transaction amount. It applies to any card payment in a currency other than rupees, including online payments to merchants outside India that charge in rupees."
+      },
+      "faulted": {
+        "chunks": [
+          "card-international-usage@1#03",
+          "card-fees@1#02",
+          "card-fees@2#02",
+          "schedule-of-charges@1#02",
+          "schedule-of-charges@2#02"
+        ],
+        "answer": "The help-centre excerpts conflict: one schedule lists the foreign currency markup as 3.5%, and another lists it as 2.5%. The two markup examples match those rates (₹294 and ₹210 on ₹8,400), so please confirm the current rate with Kesar Pay support before relying on either figure."
+      }
+    },
+    {
+      "question_id": "q-008",
+      "step": "v2-v3",
+      "fault": "no_retire",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "wallet-overview@1#03",
+          "lite-limits@2#01",
+          "lite-limits@2#02",
+          "wallet-limits@1#02",
+          "lite-top-up@1#00"
+        ],
+        "answer": "With Kesar Lite, you can spend up to ₹5,000 in total per day, with a limit of ₹500 per single payment. Once you reach ₹5,000 from Lite in a day, further payments that day are made from your main wallet and need your PIN."
+      },
+      "faulted": {
+        "chunks": [
+          "wallet-overview@1#03",
+          "lite-limits@1#01",
+          "lite-limits@2#01",
+          "lite-limits@1#02",
+          "lite-limits@2#02"
+        ],
+        "answer": "The help-centre excerpts give two different daily spending limits for Kesar Lite: ₹2,000 in one and ₹5,000 in another. The excerpts don't say which applies to you, so please check with Kesar Pay support for your account's limit."
+      }
+    },
+    {
+      "question_id": "q-013",
+      "step": "v2-v3",
+      "fault": "no_retire",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "wallet-to-bank-transfer@2#01",
+          "merchant-refunds@1#03",
+          "add-money@1#03",
+          "refund-policy@1#02",
+          "cashback-terms@1#01"
+        ],
+        "answer": "According to the help centre, IMPS transfers to your bank usually arrive within a few minutes, at any time of day."
+      },
+      "faulted": {
+        "chunks": [
+          "wallet-to-bank-transfer@1#01",
+          "wallet-to-bank-transfer@2#01",
+          "merchant-refunds@1#03",
+          "add-money@1#03",
+          "refund-policy@1#02"
+        ],
+        "answer": "IMPS transfers to your bank usually arrive within a few minutes, at any time of day. The help-centre excerpts don't give any longer timeframe for this."
+      }
+    },
+    {
+      "question_id": "q-028",
+      "step": "v2-v3",
+      "fault": "no_current_filter",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "schedule-of-charges@2#02",
+          "card-fees@2#01",
+          "card-fees@2#03",
+          "card-overview@1#01",
+          "refund-policy@1#01"
+        ],
+        "answer": "On the Kesar Card, the first 3 domestic ATM withdrawals in a month are free, and each one after that costs ₹20. All charges include GST and are deducted from your wallet."
+      },
+      "faulted": {
+        "chunks": [
+          "schedule-of-charges@1#02",
+          "schedule-of-charges@2#02",
+          "card-fees@1#01",
+          "card-fees@2#01",
+          "card-fees@1#03"
+        ],
+        "answer": "Each domestic ATM withdrawal costs ₹20 after the first 3 in a month, which are free. This is consistent across the excerpts."
+      }
+    },
+    {
+      "question_id": "q-058",
+      "step": "v2-v3",
+      "fault": "no_current_filter",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "wallet-to-bank-transfer@2#02",
+          "schedule-of-charges@2#01",
+          "add-money@1#01",
+          "schedule-of-charges@2#03",
+          "wallet-to-bank-transfer@2#01"
+        ],
+        "answer": "Transfers to your bank above the first ₹10,000 in a calendar month are charged 1.2% of the amount, with a minimum charge of ₹5. The charge is shown before you confirm and is deducted from your wallet."
+      },
+      "faulted": {
+        "chunks": [
+          "wallet-to-bank-transfer@1#02",
+          "wallet-to-bank-transfer@2#02",
+          "schedule-of-charges@1#01",
+          "schedule-of-charges@2#01",
+          "add-money@1#01"
+        ],
+        "answer": "The help-centre excerpts give conflicting rates: one says transfers above ₹25,000 in a calendar month cost 1% (minimum ₹5), and another says transfers above ₹10,000 cost 1.2% (minimum ₹5). The excerpts don't say which applies to you, but the charge is shown before you confirm a transfer."
+      }
+    },
+    {
+      "question_id": "q-009",
+      "step": "v4-v5",
+      "fault": "no_current_filter",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "kyc-minimum@2#02",
+          "wallet-limits@2#01",
+          "account-types@2#01",
+          "wallet-overview@2#03",
+          "wallet-dormancy@1#02"
+        ],
+        "answer": "A Minimum KYC account can send up to ₹5,000 a day to other Kesar Pay wallets."
+      },
+      "faulted": {
+        "chunks": [
+          "kyc-minimum@1#02",
+          "kyc-minimum@2#02",
+          "wallet-limits@1#01",
+          "wallet-limits@2#01",
+          "account-types@1#01"
+        ],
+        "answer": "A Minimum KYC account can send up to ₹5,000 a day to other Kesar Pay wallets. Daily limits reset at midnight."
+      }
+    },
+    {
+      "question_id": "q-033",
+      "step": "v3-v4",
+      "fault": "orphan_on_delete",
+      "method": "bm25",
+      "clean": {
+        "chunks": [
+          "change-mobile-number@1#03",
+          "change-mobile-number@1#01",
+          "error-codes-payments@1#01",
+          "wallet-overview@1#01",
+          "wallet-to-bank-transfer@2#00"
+        ],
+        "answer": "If you still have access to your old number, go to Profile, then Mobile number, enter the new number, confirm the OTPs sent to both numbers, and enter your wallet PIN. The help-centre excerpts don't cover what to do if you no longer have your old number."
+      },
+      "faulted": {
+        "chunks": [
+          "change-mobile-number@1#03",
+          "referral-terms@1#03",
+          "change-mobile-number@1#01",
+          "error-codes-payments@1#01",
+          "wallet-overview@1#01"
+        ],
+        "answer": "The help-centre excerpts only describe changing your registered number while you still have the old one: go to Profile, then Mobile number, confirm the OTPs sent to both numbers, and enter your wallet PIN. They don't cover moving your account when you no longer have the old number, so please contact Kesar Pay support for that."
+      }
+    }
+  ]
+}
