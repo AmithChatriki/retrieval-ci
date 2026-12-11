@@ -240,6 +240,21 @@ export function tokenize(text) {
 
 const roundScore = (x) => Number(x.toFixed(SCORE_DECIMALS));
 
+// Python 3.12's sum() of floats is compensated (Neumaier), so a plain
+// left-to-right sum can differ from it in the last bits, enough to move a
+// value printed to three decimals. Every sum() the Python checks print goes
+// through this.
+export function pySum(xs) {
+  let s = 0;
+  let c = 0;
+  for (const x of xs) {
+    const t = s + x;
+    c += Math.abs(s) >= Math.abs(x) ? s - t + x : x - t + s;
+    s = t;
+  }
+  return c ? s + c : s;
+}
+
 export class Retriever {
   constructor(records, currentOnly = true) {
     this.records = records.filter((r) => r.is_current || !currentOnly);
@@ -361,7 +376,7 @@ export function score(results) {
         questions: answerable.length,
         hit_at_1: ranks.filter((x) => x === 1).length,
         hit_at_5: ranks.filter((x) => x !== null).length,
-        mrr: ranks.reduce((s, x) => s + (x ? 1 / x : 0), 0) / ranks.length,
+        mrr: pySum(ranks.filter((x) => x).map((x) => 1 / x)) / ranks.length,
       });
     }
   }
@@ -498,7 +513,7 @@ export function checkFlips(base, head) {
       }
       const pairs = mrr.get(key) || [];
       if (pairs.length) {
-        const drop = (pairs.reduce((s, [b]) => s + b, 0) - pairs.reduce((s, [, h]) => s + h, 0)) / pairs.length;
+        const drop = (pySum(pairs.map(([b]) => b)) - pySum(pairs.map(([, h]) => h))) / pairs.length;
         if (drop > MRR_DROP_TO_WARN) out.push(finding("mrr", `${method} ${segment}: MRR fell by ${drop.toFixed(3)}`, "warn"));
       }
     }
