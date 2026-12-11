@@ -6,9 +6,11 @@ works offline and always shows the export that is in the repo:
     retrieval-ci export-demo     # demo/data/demo.json, with the pinned models
     python demo/build.py         # demo/dist/retrieval-ci.html
 
-demo/exhibit.json (the recorded pull request) and demo/answers.json (the
-recorded model answers) are inlined when present. Pass --release to refuse a
-build without them.
+demo/exhibit/ holds the pull request exhibit: the CI reports downloaded from
+the workflow runs, unedited, and pr5.json naming the runs they came from. They
+are parsed here, so the page shows exactly what the CI posted.
+demo/answers.json holds the recorded model answers. Both are inlined when
+present; pass --release to refuse a build without them.
 """
 
 import base64
@@ -36,6 +38,43 @@ def optional(name: str, release: bool):
     return None
 
 
+def parse_report(text: str) -> dict:
+    """A Retrieval CI pull request report, as written by prreport.format_pr_report."""
+    verdict = re.search(r"^## Retrieval CI: (PASS|FAIL)$", text, re.M)
+    header = re.search(r"^Base `(\w+)` \(corpus v(\d+)\) to head `(\w+)` \(corpus v(\d+)\)\. (.+)$", text, re.M)
+    if not verdict or not header:
+        raise SystemExit("an exhibit report is not in the Retrieval CI report format")
+    findings = re.findall(r"^\| (FAIL|WARN) \| `(\w+)` \| (.+) \|$", text, re.M)
+    scores = re.findall(
+        r"^\| (bm25|dense) \| (\w+) \| (\d+) of (\d+) \| (\d+) of (\d+) \| ([\d.]+) \| ([\d.]+) \|$", text, re.M
+    )
+    return {
+        "passed": verdict.group(1) == "PASS",
+        "base": header.group(1), "base_version": int(header.group(2)),
+        "head": header.group(3), "head_version": int(header.group(4)),
+        "summary": header.group(5),
+        "findings": [{"severity": s.lower(), "check": c, "message": m} for s, c, m in findings],
+        "scores": [
+            {"method": m, "segment": g, "base": int(b), "head": int(h), "questions": int(n),
+             "mrr_base": float(mb), "mrr_head": float(mh)}
+            for m, g, b, n, h, _, mb, mh in scores
+        ],
+    }
+
+
+def exhibit(release: bool):
+    meta_path = HERE / "exhibit" / "pr5.json"
+    if not meta_path.exists():
+        if release:
+            raise SystemExit("demo/exhibit/pr5.json is missing; a release build needs it")
+        print("note: demo/exhibit/ not found; its section shows a placeholder")
+        return None
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for run in meta["runs"]:
+        run.update(parse_report((HERE / "exhibit" / run.pop("report")).read_text(encoding="utf-8")))
+    return meta
+
+
 def main(release: bool) -> None:
     page = (HERE / "page.html").read_text(encoding="utf-8")
     data_path = HERE / "data" / "demo.json"
@@ -52,7 +91,7 @@ def main(release: bool) -> None:
         "/*@ENGINE@*/": engine,
         "/*@PAGE@*/": (HERE / "page.js").read_text(encoding="utf-8"),
         "/*@DATA@*/": inline_json(data),
-        "/*@EXHIBIT@*/": inline_json(optional("exhibit.json", release)),
+        "/*@EXHIBIT@*/": inline_json(exhibit(release)),
         "/*@ANSWERS@*/": inline_json(optional("answers.json", release)),
     }
     for font in sorted((HERE / "fonts").glob("*.woff2")):

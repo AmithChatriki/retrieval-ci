@@ -13,8 +13,8 @@ When an incremental index update goes wrong, nothing errors. Search still return
 [Pull request #5](https://github.com/AmithChatriki/retrieval-ci/pull/5) raises the Kesar Pocket daily spending limit from ₹5,000 to ₹10,000 in one help article. It also carries a one-line bug in the update code: edited articles no longer retire their old version.
 
 - The unit tests failed.
-- The retrieval job failed with 18 findings: the edited article had two current versions, it no longer matched a clean rebuild, and chunks from its retired version, the one saying ₹5,000, appeared 16 times in the top 5 of 9 questions.
-- Hit@5 did not change in any segment. A check on scores alone would have passed it.
+- The retrieval job failed with 18 findings: the edited article had two current versions, it no longer matched a clean rebuild, and chunks from its retired version appeared 16 times in the top 5 of 10 questions.
+- Hit@5 did not change in any segment, and MRR fell by at most 0.025. A check on scores alone would have passed it.
 
 After the fix in commit `1940d88`, both jobs passed and the comment on the pull request changed from FAIL to PASS. The pull request stays open as an example and is not meant to be merged.
 

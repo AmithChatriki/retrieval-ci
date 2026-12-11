@@ -121,6 +121,9 @@ function drawChart(animate) {
     const g = el("svg:g", { class: cls });
     for (const s of list) {
       g.append(el("svg:path", { d: path(s.pts), fill: "none", stroke: color, "stroke-width": width, "stroke-dasharray": SEG_STYLE[s.segment] || null, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      // the pen at rest on the last version
+      const n = s.pts.length - 1;
+      g.append(el("svg:circle", { cx: x(n), cy: y(s.pts[n]), r: width + 1.4, fill: color }));
     }
     return g;
   };
@@ -283,6 +286,60 @@ function renderSwitches() {
   }
 }
 
+// ---- chunk text --------------------------------------------------------------
+
+// Chunks are markdown. Shown formatted, with the title and heading lines the
+// chunker writes into every chunk stated above the body, since whether they
+// are there is part of what the checks judge.
+function inline(text) {
+  const out = [];
+  const re = /\*\*(.+?)\*\*|\[([^\]]+)\]\([^)]+\)/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(m[1] !== undefined ? el("strong", { text: m[1] }) : el("span", { class: "ref", text: m[2] }));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+function renderChunk(hit) {
+  const lines = hit.text.split("\n");
+  const box = el("div", { class: "body" });
+  let bodyLines = lines;
+  if (hit.carries_heading) {
+    box.append(el("p", { class: "label chunk-head", text: `Indexed with its title and heading: ${lines[0]}, ${lines[1]}` }));
+    bodyLines = lines.slice(2);
+  } else {
+    box.append(el("p", { class: "label chunk-head stale-text", text: "Indexed without its title or section heading" }));
+  }
+  const blocks = bodyLines.join("\n").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  for (const block of blocks) {
+    const rows = block.split("\n");
+    if (rows.every((r) => r.trim().startsWith("|"))) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const isRule = (r) => /^\|?\s*:?-{3,}/.test(r.trim()) && /^[|\s:-]+$/.test(r.trim());
+      const ruleAt = rows.findIndex(isRule);
+      const table = el("table", { class: "chunk-table" });
+      if (ruleAt === 1) table.append(el("thead", {}, el("tr", {}, cells(rows[0]).map((c) => el("th", {}, inline(c))))));
+      const body = el("tbody", {});
+      rows.forEach((r, i) => {
+        if (isRule(r) || (ruleAt === 1 && i === 0)) return;
+        body.append(el("tr", {}, cells(r).map((c) => el("td", {}, inline(c)))));
+      });
+      table.append(body);
+      box.append(el("div", { class: "chunk-table-wrap" }, table));
+    } else if (rows.every((r) => /^(\s*[-*] |\s*\d+\. )/.test(r))) {
+      const ordered = /^\s*\d+\. /.test(rows[0]);
+      box.append(el(ordered ? "ol" : "ul", {}, rows.map((r) => el("li", {}, inline(r.replace(/^\s*([-*]|\d+\.) /, ""))))));
+    } else {
+      box.append(el("p", {}, inline(rows.join(" "))));
+    }
+  }
+  return box;
+}
+
 // ---- inspector ---------------------------------------------------------------
 
 function fillQuestions() {
@@ -338,7 +395,8 @@ function renderInspector() {
       else if (stale) tags.push(el("span", { class: "tag stale", text: `retired, v${doc.doc_version} is current` }));
       if (!h.carries_heading) tags.push(el("span", { class: stale ? "tag stale" : "tag", text: "no title or heading" }));
       const docTitle = DATA.docs[`${h.doc_id}@${h.doc_version}`]?.title || h.doc_id;
-      const body = el("div", { class: "body", hidden: true, text: h.text });
+      const body = renderChunk(h);
+      body.hidden = true;
       const li = el("li", {
         class: `hit${stale ? " stale" : ""}`, tabindex: 0, role: "button", "aria-expanded": "false",
         onclick: () => toggle(), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } },
@@ -417,31 +475,50 @@ function provLine(parts) {
 function renderExhibit() {
   const host = $("pr-body");
   if (!EXHIBIT) {
-    $("pr-intro").textContent = "The recorded report for this section has not been added to the build.";
+    $("pr-intro").textContent = "The recorded reports for this section have not been added to the build.";
     return;
   }
-  $("pr-intro").textContent = EXHIBIT.intro;
+  const [bad, good] = EXHIBIT.runs;
+  const failing = bad.findings.filter((f) => f.severity === "fail");
+  const leakedQuestions = new Set(failing.filter((f) => f.check === "stale_results").map((f) => f.message.split(" ")[0]));
+  const hitMoved = bad.scores.some((x) => x.head !== x.base);
+  const mrrDrop = Math.max(...bad.scores.map((x) => x.mrr_base - x.mrr_head));
+  $("pr-intro").textContent =
+    `${EXHIBIT.title}: a one-figure edit to one article, pushed with a bug that stopped edited articles from retiring their old version. ` +
+    `The CI failed it with ${failing.length} findings, retired chunks in the top 5 of ${leakedQuestions.size} questions, ` +
+    `while hit@5 ${hitMoved ? "moved" : "did not move in any segment"} and MRR fell by at most ${mrrDrop.toFixed(3)}.`;
+
   const wrap = el("div", { class: "recorded" });
   for (const run of EXHIBIT.runs) {
     const col = el("div", {});
-    col.append(el("div", { class: "label", text: `${run.when}, commit ${run.sha}` }));
-    col.append(el("p", { class: `big${run.passed ? "" : " red"}`, style: "margin:10px 0 6px", text: run.passed ? "PASS" : "FAIL" }));
-    col.append(el("p", { class: "note", style: "margin-bottom:14px", text: run.summary }));
-    const t = el("table", { class: "plain" }, el("tr", {}, el("th", { text: "Check" }), el("th", { text: "Findings" })));
-    for (const [check, count] of run.findings) t.append(el("tr", {}, el("td", { text: check.replace("_", " ") }), el("td", { class: "n", style: count ? "color:var(--red)" : null, text: count ? String(count) : "clear" })));
+    col.append(el("p", { class: `big${run.passed ? "" : " red"}`, style: "margin:0 0 4px", text: run.passed ? "PASS" : "FAIL" }));
+    col.append(el("div", { class: "label", style: "margin-bottom:8px", text: `${run.label}, ${run.when}` }));
+    col.append(el("p", { class: "note", style: "margin-bottom:14px" },
+      `Branch commit ${run.branch_sha}, corpus v${run.base_version} to v${run.head_version}. ${run.summary} `,
+      el("a", { href: `https://github.com/AmithChatriki/retrieval-ci/actions/runs/${run.run_id}`, text: "Workflow run" })));
+    const t = el("table", { class: "plain" }, el("tr", {}, el("th", { text: "Top 5" }), el("th", { text: "hit@5 base" }), el("th", { text: "hit@5 head" }), el("th", { text: "MRR" })));
+    for (const x of run.scores) {
+      t.append(el("tr", {}, el("td", { text: `${x.method === "bm25" ? "BM25" : "Dense"} ${x.segment}` }),
+        el("td", { class: "n", text: `${x.base} of ${x.questions}` }),
+        el("td", { class: "n", style: x.head < x.base ? "color:var(--red)" : null, text: `${x.head} of ${x.questions}` }),
+        el("td", { class: "n", style: x.mrr_head < x.mrr_base ? "color:var(--red)" : null, text: `${x.mrr_base.toFixed(3)} to ${x.mrr_head.toFixed(3)}` })));
+    }
     col.append(t);
-    if (run.excerpt?.length) {
-      col.append(el("div", { class: "label", style: "margin-top:16px", text: "From the comment" }));
-      const ol = el("ol", { class: "note", style: "margin:6px 0 0;padding-left:18px" });
-      for (const line of run.excerpt) ol.append(el("li", { text: line }));
-      col.append(ol);
+    if (run.findings.length) {
+      const counts = {};
+      for (const f of run.findings) counts[f.check] = (counts[f.check] || 0) + 1;
+      const ol = el("ol", {});
+      for (const f of run.findings) ol.append(el("li", { text: `${f.check.replace("_", " ")}: ${f.message}` }));
+      col.append(el("ul", { class: "checks", style: "margin-top:16px" }, el("li", { class: "bad" }, el("details", {},
+        el("summary", {}, el("span", { class: "cname", text: Object.entries(counts).map(([c, n]) => `${c.replace("_", " ")} ${n}`).join(", ") }), el("span", { class: "count", text: `${run.findings.length} fail` })),
+        ol))));
     }
     wrap.append(col);
   }
   host.append(wrap);
   host.append(provLine([
-    "Recorded from ", el("a", { href: EXHIBIT.url, text: `pull request #${EXHIBIT.number}` }),
-    ` and its workflow runs on GitHub Actions. ${EXHIBIT.note}`,
+    "Both reports are the comment the CI posted on ", el("a", { href: EXHIBIT.url, text: `pull request #${EXHIBIT.number}` }),
+    ", downloaded from the workflow runs' artifacts and kept unedited in demo/exhibit/. Hit@5 counts questions with the current answer in the top 5. The pull request is left open as an example.",
   ]));
 }
 
@@ -493,9 +570,8 @@ function renderScorecard() {
   const clean = s.clean["held-out"];
 
   const wrap = el("div", { class: "recorded" });
+  $("score-lede").textContent = ` On the held-out split, ${caught} of ${applicable} faulted runs failed, as they should, and ${clean.failed.length} of ${clean.runs} clean runs did.`;
   const left = el("div", {});
-  left.append(el("p", { class: "big", text: `${caught} of ${applicable}` }));
-  left.append(el("p", { class: "note", style: "margin:6px 0 16px", text: "faulted held-out runs failed, as they should" }));
   const t = el("table", { class: "plain" }, el("tr", {}, el("th", { text: "Fault" }), el("th", { text: "Held-out" }), el("th", { text: "Dev" })));
   for (const f of faults) {
     const h = s.faults[f]["held-out"];
