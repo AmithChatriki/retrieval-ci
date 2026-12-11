@@ -591,7 +591,7 @@ function renderScorecard() {
     ["Dense search, p95", `${lat.dense.p95.toFixed(2)} ms`],
     ["Query embedding, p95", `${lat.embed_query.p95.toFixed(1)} ms`],
     ["Whole harness", `${Math.round(H.meta.seconds)} s on a laptop CPU`],
-    ["Model API spend", "$0"],
+    ["Model API spend", "₹0"],
   ];
   const t2 = el("table", { class: "plain" }, el("tr", {}, el("th", { text: "Measure" }), el("th", { text: "Held-out" })));
   for (const [k, v] of rows) t2.append(el("tr", {}, el("td", { text: k }), el("td", { class: "n", text: v })));

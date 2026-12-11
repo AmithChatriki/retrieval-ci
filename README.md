@@ -4,6 +4,8 @@ Retrieval CI runs regression tests on a RAG index every time the documents or th
 
 It runs on GitHub Actions with a small local embedding model: no API key, no model calls and no cost per run.
 
+**[Try the demo](https://amithchatriki.github.io/retrieval-ci/)**: switch on a fault and watch the checks run in your browser, over the same index data and questions the CI uses.
+
 ## Why
 
 When an incremental index update goes wrong, nothing errors. Search still returns chunks and a model still answers fluently, but the answer comes from last month's fee table or from a policy that was withdrawn. Accuracy numbers rarely show it, because the right chunk is usually still in the top 5. It just has the stale chunk next to it.

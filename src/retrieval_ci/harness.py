@@ -290,5 +290,5 @@ def format_markdown(summary: dict, meta: dict) -> str:
     lines += ["", "## Gates (held-out)", "", "| Gate | Result |", "|---|---|"]
     for gate, ok in summary["gates"].items():
         lines.append(f"| {gate} | {'pass' if ok else 'FAIL'} |")
-    lines += ["", f"Model spend per run: $0. Harness wall time: {meta['seconds']:.0f} s.", ""]
+    lines += ["", f"Model spend per run: ₹0. Harness wall time: {meta['seconds']:.0f} s.", ""]
     return "\n".join(lines)

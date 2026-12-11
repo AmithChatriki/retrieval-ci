@@ -71,3 +71,19 @@ def test_committed_export_is_current(versions):
     assert [q["id"] for q in data["questions"]] == [q.id for q in load_questions(QUESTIONS)]
     assert data["questions"] == [demo._question_json(q) for q in load_questions(QUESTIONS)]
     assert sorted(map(int, data["versions"])) == sorted(versions)
+
+
+@pytest.mark.skipif(not (REPO / "demo" / "dist" / "retrieval-ci.html").exists(), reason="no committed page")
+def test_published_page_is_built_from_the_sources(tmp_path):
+    """The committed page is what GitHub Pages serves. Rebuilding it from the
+    sources must give the same file, or the published page is stale: run
+    `python demo/build.py --release` and commit the result."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("demo_build", REPO / "demo" / "build.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    fresh = tmp_path / "retrieval-ci.html"
+    build.main(release=True, out=fresh)
+    committed = (REPO / "demo" / "dist" / "retrieval-ci.html").read_bytes()
+    assert fresh.read_bytes() == committed
