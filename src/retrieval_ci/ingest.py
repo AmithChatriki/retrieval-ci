@@ -97,7 +97,7 @@ def plan_update(
     ]
 
     for doc in changed:
-        if doc.doc_id not in indexed_versions and Fault.NO_RETIRE not in faults:
+        if doc.doc_id in indexed_versions and Fault.NO_RETIRE not in faults:
             operations.append(RetireOldVersions(doc.doc_id, doc.doc_version))
 
     if Fault.ORPHAN_ON_DELETE not in faults:
