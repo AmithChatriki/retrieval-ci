@@ -75,7 +75,7 @@ def exhibit(release: bool):
     return meta
 
 
-def main(release: bool) -> None:
+def main(release: bool, out: Path = HERE / "dist" / "retrieval-ci.html") -> None:
     page = (HERE / "page.html").read_text(encoding="utf-8")
     data_path = HERE / "data" / "demo.json"
     if not data_path.exists():
@@ -105,10 +105,9 @@ def main(release: bool) -> None:
     if leftover:
         raise SystemExit(f"page.html has markers with nothing to fill them: {', '.join(leftover)}")
 
-    out = HERE / "dist" / "retrieval-ci.html"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
-    print(f"wrote {out.relative_to(ROOT)} ({len(page.encode()) // 1024} KB)")
+    print(f"wrote {out} ({len(page.encode()) // 1024} KB)")
 
 
 if __name__ == "__main__":
