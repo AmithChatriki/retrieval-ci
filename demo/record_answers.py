@@ -122,9 +122,11 @@ def main() -> int:
         texts = item.pop("_texts")
         for side in ("clean", "faulted"):
             response = client.messages.create(
-                model=MODEL, max_tokens=200, temperature=0, system=SYSTEM,
+                model=MODEL, max_tokens=1024, system=SYSTEM,
                 messages=[{"role": "user", "content": prompt(item["question"], texts[side])}],
             )
+            if response.stop_reason != "end_turn":
+                raise SystemExit(f"{item['question_id']} ({side}) stopped with {response.stop_reason}; nothing written")
             item[side]["answer"] = "".join(b.text for b in response.content if b.type == "text").strip()
             served_model = response.model
             tokens["input"] += response.usage.input_tokens
@@ -139,8 +141,9 @@ def main() -> int:
         "calls": 2 * len(items),
         "tokens": tokens,
         "note": (
-            f"Temperature 0, the five BM25 chunks as the only context, {tokens['input']:,} input and "
-            f"{tokens['output']:,} output tokens. The prompt is in demo/record_answers.py."
+            f"One call per answer, recorded as returned, with the five BM25 chunks as the only context: "
+            f"{tokens['input']:,} input and {tokens['output']:,} output tokens in all. "
+            f"The prompt is in demo/record_answers.py."
         ),
         "items": items,
     }

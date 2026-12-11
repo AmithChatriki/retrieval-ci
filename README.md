@@ -80,3 +80,7 @@ The first run downloads the two embedding models at the revisions pinned in `mod
 - [Decision record](docs/decision-record.md): what the CI does and the alternatives rejected
 - [Evaluation design](docs/evaluation.md): corpus versions, labels, faults, gates
 - [Threat model](docs/threat-model.md): what could make the CI pass when it should fail
+
+## License
+
+MIT. See [LICENSE](LICENSE).
