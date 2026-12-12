@@ -35,7 +35,9 @@ from retrieval_ci.labels import Question
 from retrieval_ci.records import ChunkRecord
 
 IndexFactory = Callable[[str], Index]
-SNAPSHOT_FORMAT = 1
+# Format 2 stores `subject_ids` as a list. CI loads a snapshot written by the
+# base's code, so the head must still read format 1 until main is on format 2.
+SNAPSHOT_FORMAT = 2
 
 
 @dataclass(frozen=True)
@@ -80,16 +82,26 @@ def save_base(state: BaseState, path: Path) -> None:
 
 def load_base(path: Path) -> BaseState:
     data = json.loads(path.read_text())
-    if data["format"] != SNAPSHOT_FORMAT:
+    if data["format"] not in (1, SNAPSHOT_FORMAT):
         raise ValueError(f"{path}: snapshot format {data['format']} is not {SNAPSHOT_FORMAT}")
     return BaseState(
         version=data["version"],
-        records=tuple(
-            ChunkRecord(**{**r, "vector": np.asarray(r["vector"], dtype=np.float32)})
-            for r in data["records"]
-        ),
+        records=tuple(_record(r) for r in data["records"]),
         outcomes=tuple(Outcome(**o) for o in data["outcomes"]),
         chunks={d: tuple(texts) for d, texts in data["chunks"].items()},
+    )
+
+
+def _record(row: dict) -> ChunkRecord:
+    fields = {k: v for k, v in row.items() if k != "subject_id"}
+    if "subject_id" in row:
+        fields["subject_ids"] = () if row["subject_id"] is None else (row["subject_id"],)
+    return ChunkRecord(
+        **{
+            **fields,
+            "subject_ids": tuple(fields.get("subject_ids", ())),
+            "vector": np.asarray(row["vector"], dtype=np.float32),
+        }
     )
 
 
