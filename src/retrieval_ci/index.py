@@ -71,7 +71,7 @@ class LanceIndex:
             match op:
                 case AddChunks(records=records) if records:
                     rows = pa.Table.from_pylist(
-                        [_to_row(r) for r in records], schema=_schema(len(records[0].vector))
+                        [to_row(r) for r in records], schema=schema(len(records[0].vector))
                     )
                     if self._table is None:
                         self._table = self._db.create_table(TABLE, data=rows)
@@ -89,10 +89,12 @@ class LanceIndex:
         if self._table is None:
             return []
         rows = self._table.to_arrow().to_pylist()
-        return sorted((_from_row(row) for row in rows), key=lambda r: r.chunk_id)
+        return sorted((from_row(row) for row in rows), key=lambda r: r.chunk_id)
 
 
-def _schema(dim: int) -> pa.Schema:
+# The row conversion is public so a project that reads this table directly,
+# such as one that searches every stored version, decodes rows the same way.
+def schema(dim: int) -> pa.Schema:
     return pa.schema(
         [
             ("chunk_id", pa.string()),
@@ -103,13 +105,13 @@ def _schema(dim: int) -> pa.Schema:
             ("content_hash", pa.string()),
             ("embed_model_id", pa.string()),
             ("is_current", pa.bool_()),
-            ("subject_id", pa.string()),
+            ("subject_ids", pa.list_(pa.string())),
             ("vector", pa.list_(pa.float32(), dim)),
         ]
     )
 
 
-def _to_row(r: ChunkRecord) -> dict:
+def to_row(r: ChunkRecord) -> dict:
     return {
         "chunk_id": r.chunk_id,
         "doc_id": r.doc_id,
@@ -119,12 +121,12 @@ def _to_row(r: ChunkRecord) -> dict:
         "content_hash": r.content_hash,
         "embed_model_id": r.embed_model_id,
         "is_current": r.is_current,
-        "subject_id": r.subject_id,
+        "subject_ids": list(r.subject_ids),
         "vector": r.vector.tolist(),
     }
 
 
-def _from_row(row: dict) -> ChunkRecord:
+def from_row(row: dict) -> ChunkRecord:
     return ChunkRecord(
         chunk_id=row["chunk_id"],
         doc_id=row["doc_id"],
@@ -135,5 +137,5 @@ def _from_row(row: dict) -> ChunkRecord:
         embed_model_id=row["embed_model_id"],
         is_current=row["is_current"],
         vector=np.asarray(row["vector"], dtype=np.float32),
-        subject_id=row["subject_id"],
+        subject_ids=tuple(row["subject_ids"]),
     )

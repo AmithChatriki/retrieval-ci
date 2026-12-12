@@ -1,7 +1,9 @@
+from dataclasses import replace
+
 from retrieval_ci.checks import check_current_versions
 from retrieval_ci.corpus import load_corpus
 from retrieval_ci.index import LanceIndex, MemoryIndex, current_versions
-from retrieval_ci.ingest import DeleteDocument, Fault, plan_rebuild, plan_update
+from retrieval_ci.ingest import AddChunks, DeleteDocument, Fault, plan_rebuild, plan_update
 
 from conftest import CORPUS, copy_corpus, raise_lite_daily_limit
 
@@ -85,3 +87,18 @@ def test_lance_and_memory_indexes_hold_the_same_records(tmp_path, hashing_embedd
         index.apply(plan_update(current_versions(index.records()), edited, hashing_embedder))
 
     assert _fields(lance.records()) == _fields(memory.records())
+
+
+def test_subject_ids_survive_a_round_trip_through_lancedb(tmp_path, hashing_embedder):
+    # A ticket can name two customers, so the column holds a list; an empty
+    # list must come back empty, not as None.
+    records = _index_v1(hashing_embedder).records()[:3]
+    tagged = [
+        replace(records[0], subject_ids=("subj-a",)),
+        replace(records[1], subject_ids=("subj-a", "subj-b")),
+        records[2],
+    ]
+    lance = LanceIndex(tmp_path / "lance")
+    lance.apply([AddChunks(records=tuple(tagged))])
+
+    assert [r.subject_ids for r in lance.records()] == [("subj-a",), ("subj-a", "subj-b"), ()]

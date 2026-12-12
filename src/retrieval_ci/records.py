@@ -23,8 +23,9 @@ class ChunkRecord:
     embed_model_id: str
     is_current: bool
     vector: np.ndarray = field(compare=False, repr=False)
-    # Reserved for personal data in later projects; this corpus has none.
-    subject_id: str | None = None
+    # People a chunk mentions, for erasure in later projects. A list, because
+    # one support ticket can name two customers. This corpus has none.
+    subject_ids: tuple[str, ...] = ()
 
 
 def chunk_id(doc_id: str, doc_version: int, ordinal: int) -> str:
