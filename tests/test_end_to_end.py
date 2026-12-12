@@ -93,3 +93,25 @@ def test_a_saved_base_gives_the_same_verdict_as_one_built_in_process(versions, e
         return [(f.check, f.message, f.severity) for f in report.findings]
 
     assert verdict(load_base(tmp_path / "base.json")) == verdict(base)
+
+
+def test_a_format_1_snapshot_from_the_base_still_loads(versions, hashing_embedder, tmp_path):
+    # CI loads a snapshot written by the base branch's code, which on the
+    # first run after the format change still writes subject_id.
+    import json
+
+    from retrieval_ci.run import load_base, save_base
+
+    base = build_base(versions[2], 2, load_questions(QUESTIONS), hashing_embedder)
+    path = tmp_path / "base.json"
+    save_base(base, path)
+    data = json.loads(path.read_text())
+    data["format"] = 1
+    for row in data["records"]:
+        del row["subject_ids"]
+        row["subject_id"] = None
+    path.write_text(json.dumps(data))
+
+    loaded = load_base(path)
+    assert loaded.records == base.records
+    assert all(r.subject_ids == () for r in loaded.records)
